@@ -1,8 +1,11 @@
 /* Decorative retro CRT terminal background.
-   Sits behind all game UI; never intercepts pointer events. */
+   Occupies the left third; never intercepts pointer events. */
 .terminal-bg {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 33.3333vw;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
@@ -10,6 +13,9 @@
 }
 
 .terminal-bg__screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   margin: 0;
   padding: 1.5rem;
   width: 100%;
@@ -23,6 +29,10 @@
   color: #33ff66;
   opacity: 0.22;
   text-shadow: 0 0 6px rgba(51, 255, 102, 0.6);
+}
+
+.terminal-bg__content {
+  display: block;
 }
 
 .terminal-bg__text {
@@ -88,5 +98,12 @@
   .terminal-bg__cursor,
   .terminal-bg__scanlines {
     animation: none;
+  }
+}
+
+/* Narrow screens: the stream fills the whole background behind the stacked UI. */
+@media (max-width: 768px) {
+  .terminal-bg {
+    width: 100vw;
   }
 }

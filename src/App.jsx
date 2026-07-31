@@ -36,14 +36,23 @@ export default function App() {
   return (
     <>
       <TerminalBackground tps={tps} generators={generators} />
-      <main className="app">
+      <div className="app">
         <Header balance={balance} tps={tps} />
-        <ClickZone onClick={onClick} />
-        <GeneratorList generators={generators} balance={balance} onBuy={onBuy} />
+        <div className="stage">
+          <ClickZone onClick={onClick} />
+        </div>
+        <aside className="shop" aria-label="Generators">
+          <h2 className="shop__title">&gt; generators</h2>
+          <GeneratorList
+            generators={generators}
+            balance={balance}
+            onBuy={onBuy}
+          />
+        </aside>
         <button type="button" className="reset" onClick={onReset}>
           Reset progress
         </button>
-      </main>
+      </div>
       {devOpen && (
         <DevPanel
           dev={dev}

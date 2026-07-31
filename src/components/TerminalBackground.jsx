@@ -9,8 +9,9 @@ import {
 import './TerminalBackground.css';
 
 // Viewport-fit caps that keep DOM work bounded regardless of tps.
-const MAX_LINES = 40; // scrolling window height, in lines
-const MAX_LINE_CHARS = 90; // wrap width, in characters
+const MAX_LINES = 60; // scrolling window height, in lines (fills tall viewports)
+const FALLBACK_LINE_CHARS = 80; // used until the column can be measured
+const MONOSPACE_CHAR_RATIO = 0.6; // approx advance width per char, in em
 const MAX_TOKENS_PER_FRAME = MAX_LINES * 12; // guards against long tab-away gaps
 
 // Decorative CRT terminal that streams tokens from a public-domain story.
@@ -19,6 +20,7 @@ const MAX_TOKENS_PER_FRAME = MAX_LINES * 12; // guards against long tab-away gap
 // re-render happens per token. Purely cosmetic: aria-hidden, pointer-events none.
 export default function TerminalBackground({ tps, generators }) {
   const textRef = useRef(null);
+  const screenRef = useRef(null);
 
   // Latest props for the animation loop without re-subscribing each render.
   const tpsRef = useRef(tps);
@@ -32,6 +34,24 @@ export default function TerminalBackground({ tps, generators }) {
     let stream = { tokens, pointer: 0 };
     let accumulator = 0;
 
+    // Fit the logical line width to the rendered column so lines fill fully
+    // instead of wrapping and leaving short remainder lines.
+    let maxLineChars = FALLBACK_LINE_CHARS;
+    const computeMaxLineChars = () => {
+      const el = screenRef.current;
+      if (!el) return maxLineChars;
+      const style = window.getComputedStyle(el);
+      const fontSize = parseFloat(style.fontSize) || 15;
+      const padding =
+        (parseFloat(style.paddingLeft) || 0) +
+        (parseFloat(style.paddingRight) || 0);
+      const available = el.clientWidth - padding;
+      const charWidth = fontSize * MONOSPACE_CHAR_RATIO;
+      if (!(available > 0) || !(charWidth > 0)) return maxLineChars;
+      return Math.max(20, Math.floor(available / charWidth) - 1);
+    };
+    maxLineChars = computeMaxLineChars();
+
     const render = () => {
       if (textRef.current) textRef.current.textContent = lines.join('\n');
     };
@@ -39,7 +59,7 @@ export default function TerminalBackground({ tps, generators }) {
     const pushToken = (token) => {
       const line = lines[lines.length - 1];
       const candidate = line.length === 0 ? token : `${line} ${token}`;
-      if (candidate.length > MAX_LINE_CHARS) {
+      if (candidate.length > maxLineChars) {
         lines.push(token);
       } else {
         lines[lines.length - 1] = candidate;
@@ -67,6 +87,11 @@ export default function TerminalBackground({ tps, generators }) {
       return undefined;
     }
 
+    const onResize = () => {
+      maxLineChars = computeMaxLineChars();
+    };
+    window.addEventListener('resize', onResize);
+
     let rafId = 0;
     let lastTime = performance.now();
     const loop = (now) => {
@@ -83,14 +108,19 @@ export default function TerminalBackground({ tps, generators }) {
     };
     rafId = requestAnimationFrame(loop);
 
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (
     <div className="terminal-bg" aria-hidden="true">
-      <pre className="terminal-bg__screen">
-        <span ref={textRef} className="terminal-bg__text" />
-        <span className="terminal-bg__cursor" />
+      <pre ref={screenRef} className="terminal-bg__screen">
+        <span className="terminal-bg__content">
+          <span ref={textRef} className="terminal-bg__text" />
+          <span className="terminal-bg__cursor" />
+        </span>
       </pre>
       <div className="terminal-bg__scanlines" />
     </div>
