@@ -10,5 +10,16 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.js',
     css: false,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html'],
+      include: ['src/**/*.{js,jsx}'],
+      exclude: [
+        'src/main.jsx',
+        'src/data/**',
+        'src/test/**',
+        'src/**/*.test.{js,jsx}',
+      ],
+    },
   },
 });

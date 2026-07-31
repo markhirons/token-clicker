@@ -1,4 +1,5 @@
 import { canAfford } from '../services/gameEngine.js';
+import { formatNumber } from '../services/format.js';
 
 // A single buyable generator: name, cost, owned count, and flavor blurb.
 // The buy button disables when the player cannot afford the next unit.
@@ -11,7 +12,7 @@ export default function GeneratorCard({ generator, balance, onBuy }) {
         <span className="generator-card__name">{generator.name}</span>
         <span className="generator-card__blurb">{generator.blurb}</span>
         <span className="generator-card__stats">
-          {generator.baseTps.toLocaleString()} tps each · owned{' '}
+          {formatNumber(generator.baseTps)} tps each · owned{' '}
           {generator.owned}
         </span>
       </div>
@@ -21,7 +22,7 @@ export default function GeneratorCard({ generator, balance, onBuy }) {
         onClick={() => onBuy(generator.id)}
         disabled={!affordable}
       >
-        Buy · {generator.cost.toLocaleString()}
+        Buy · {formatNumber(generator.cost)}
       </button>
     </li>
   );
