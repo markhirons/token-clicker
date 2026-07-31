@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GENERATORS } from '../data/generators.js';
 import {
   buyGenerator,
@@ -7,6 +7,13 @@ import {
   totalTps,
 } from '../services/gameEngine.js';
 import { loadState, saveState, resetState } from '../services/storage.js';
+import {
+  addTokens,
+  grantGenerator,
+  setOwned,
+  presetOwnUpTo,
+  maxAll,
+} from '../services/devTools.js';
 
 const TICK_MS = 100; // passive-production loop interval
 const AUTOSAVE_MS = 5000; // how often we persist to localStorage
@@ -58,6 +65,19 @@ export function useGameState() {
 
   const onReset = useCallback(() => setState(resetState()), []);
 
+  // Dev-only cheats for testing later game stages (revealed via a typed
+  // sequence in the UI). All go through pure, immutable devTools helpers.
+  const dev = useMemo(
+    () => ({
+      addTokens: (amount) => setState((prev) => addTokens(prev, amount)),
+      grant: (id) => setState((prev) => grantGenerator(prev, id)),
+      setOwned: (id, count) => setState((prev) => setOwned(prev, id, count)),
+      preset: (tierIndex) => setState((prev) => presetOwnUpTo(prev, tierIndex)),
+      maxAll: () => setState((prev) => maxAll(prev)),
+    }),
+    [],
+  );
+
   const tps = totalTps(state.owned);
 
   // Per-generator view data the UI needs (owned count + next cost).
@@ -73,5 +93,6 @@ export function useGameState() {
     onClick,
     onBuy,
     onReset,
+    dev,
   };
 }

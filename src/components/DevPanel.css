@@ -1,0 +1,128 @@
+/* Dev-only control panel. Fixed to a corner, above all game UI. */
+.dev-panel {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 100;
+  width: 320px;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 0.75rem 1rem 1rem;
+  box-sizing: border-box;
+  border: 1px solid #33ff66;
+  border-radius: 10px;
+  background: rgba(11, 15, 11, 0.96);
+  color: #e5e7eb;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.dev-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.dev-panel__title {
+  color: #33ff66;
+  font-weight: 700;
+}
+
+.dev-panel__close {
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 1rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.dev-panel__close:hover {
+  color: #fff;
+}
+
+.dev-panel__balance {
+  margin: 0 0 0.75rem;
+  color: #33ff66;
+}
+
+.dev-panel__section {
+  margin-bottom: 0.9rem;
+}
+
+.dev-panel__heading {
+  margin: 0 0 0.4rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #9ca3af;
+}
+
+.dev-panel__row {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.dev-panel button {
+  padding: 0.3rem 0.55rem;
+  border: 1px solid #374151;
+  border-radius: 6px;
+  background: #1f2937;
+  color: #e5e7eb;
+  font: inherit;
+  cursor: pointer;
+}
+
+.dev-panel button:hover {
+  background: #374151;
+}
+
+.dev-panel__max {
+  flex: 1;
+  border-color: #b91c1c;
+  background: #7f1d1d;
+}
+
+.dev-panel__max:hover {
+  background: #991b1b;
+}
+
+.dev-panel input,
+.dev-panel select {
+  flex: 1;
+  min-width: 0;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid #374151;
+  border-radius: 6px;
+  background: #111827;
+  color: #e5e7eb;
+  font: inherit;
+}
+
+.dev-panel__generators {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dev-panel__generator {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+}
+
+.dev-panel__gen-name {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dev-panel__gen-count {
+  flex: 0 0 4rem;
+  width: 4rem;
+}
