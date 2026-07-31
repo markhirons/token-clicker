@@ -1,0 +1,45 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, it, expect, beforeEach } from 'vitest';
+import App from './App.jsx';
+
+describe('App', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('renders the game title', () => {
+    render(<App />);
+    expect(
+      screen.getByRole('heading', { name: /ai token clicker/i }),
+    ).toBeInTheDocument();
+  });
+
+  it('increases the balance when the click target is pressed', async () => {
+    render(<App />);
+    const balance = screen.getByText(/tokens$/);
+    expect(within(balance).getByText('0')).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: /generate a token/i }),
+    );
+    expect(within(balance).getByText('1')).toBeInTheDocument();
+  });
+
+  it('resets progress back to zero', async () => {
+    render(<App />);
+    const clickTarget = screen.getByRole('button', {
+      name: /generate a token/i,
+    });
+    await userEvent.click(clickTarget);
+    await userEvent.click(clickTarget);
+
+    const balance = screen.getByText(/tokens$/);
+    expect(within(balance).getByText('2')).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: /reset progress/i }),
+    );
+    expect(within(balance).getByText('0')).toBeInTheDocument();
+  });
+});
