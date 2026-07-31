@@ -221,6 +221,32 @@
   color: #fff;
 }
 
+/* Audio mute toggle — fixed top-right. */
+.audio-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 3;
+  width: 2.25rem;
+  height: 2.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #33ff66;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.4);
+  color: #33ff66;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.audio-toggle:hover {
+  background: #33ff66;
+  color: #0b0f0b;
+}
+
 /* Narrow screens: stack everything in normal flow so nothing overlaps. */
 @media (max-width: 768px) {
   .app {
