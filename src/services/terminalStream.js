@@ -6,7 +6,7 @@
 const BASE = 0.5; // floor trickle at ~0 tps
 const K = 6; // growth per order of magnitude of tps
 const MIN = 0.2; // never fully stops while playing
-const MAX = 35; // hard cap protecting performance
+const MAX = 200; // hard cap protecting performance
 
 // How fast tokens appear, driven by the game's live token rate.
 // Log-scaled and clamped — deliberately not 1:1 with tps.

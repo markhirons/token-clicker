@@ -21,8 +21,8 @@ describe('emissionRate', () => {
   });
 
   it('caps at MAX for very large tps', () => {
-    expect(emissionRate(1_000_000)).toBe(35);
-    expect(emissionRate(1e12)).toBe(35);
+    expect(emissionRate(1e40)).toBe(200);
+    expect(emissionRate(1e60)).toBe(200);
   });
 });
 

@@ -73,7 +73,7 @@ Starter constants (tunable — mark as such in code):
 | `BASE`   | 0.5   | floor trickle at ~0 tps |
 | `K`      | 6     | growth per order of magnitude of tps |
 | `MIN`    | 0.2   | never fully stops while playing |
-| `MAX`    | 35    | hard cap protecting performance |
+| `MAX`    | 200   | hard cap protecting performance |
 
 Example mapping:
 
@@ -84,10 +84,11 @@ Example mapping:
 | 10        | ~6.7        |
 | 100       | ~12.5       |
 | 10,000    | ~24.5       |
-| 1,000,000 | 35 (capped) |
+| 1,000,000 | ~36.5       |
+| 1e40      | 200 (capped) |
 
-Note the intentional decoupling: a million `tps` shows ~35 tokens/sec on screen, **not**
-a million. The cap keeps DOM node count bounded.
+Note the intentional decoupling: extreme `tps` shows at most 200 tokens/sec on screen,
+**not** a million. The cap keeps DOM node count bounded.
 
 ### 4.2 Coherence (driven by highest tier unlocked)
 
