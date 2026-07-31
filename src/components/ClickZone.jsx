@@ -1,11 +1,14 @@
 // The big manual-click target, styled as a mechanical keyboard keycap.
 // Each click earns clickPower tokens and plays a synthesized key click.
+import { isAudioMuted } from '../services/audio.js';
 
 // Shared audio context, created lazily on first user interaction so browsers
 // don't block it. Guarded so non-browser test envs (jsdom) simply stay silent.
 let audioContext = null;
 
 function playKeyClick() {
+  if (isAudioMuted()) return;
+
   const AudioCtx =
     typeof window !== 'undefined' &&
     (window.AudioContext || window.webkitAudioContext);
@@ -17,41 +20,59 @@ function playKeyClick() {
 
     const ctx = audioContext;
     const now = ctx.currentTime;
+    const rand = (min, max) => min + Math.random() * (max - min);
 
-    // Sharp click transient: a short, fast-decaying band-passed noise burst.
-    const noiseDuration = 0.05;
-    const buffer = ctx.createBuffer(
-      1,
-      Math.floor(ctx.sampleRate * noiseDuration),
-      ctx.sampleRate,
+    // Short, fast-decaying noise burst used for the click and bottom-out hits.
+    const noiseBurst = (start, duration, curve) => {
+      const length = Math.max(1, Math.floor(ctx.sampleRate * duration));
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i += 1) {
+        const decay = (1 - i / length) ** curve;
+        data[i] = (Math.random() * 2 - 1) * decay;
+      }
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.start(start);
+      return source;
+    };
+
+    // 1) Actuation click — very short, bright, high-passed tick (the switch snap).
+    const click = noiseBurst(now, rand(0.006, 0.01), 2.5);
+    const clickHp = ctx.createBiquadFilter();
+    clickHp.type = 'highpass';
+    clickHp.frequency.value = rand(3500, 4500);
+    const clickGain = ctx.createGain();
+    clickGain.gain.value = 0.5;
+    click.connect(clickHp).connect(clickGain).connect(ctx.destination);
+
+    // 2) Bottom-out clack — slightly later, broader noise as the keycap lands.
+    const clackStart = now + rand(0.008, 0.014);
+    const clack = noiseBurst(clackStart, rand(0.02, 0.03), 3);
+    const clackBp = ctx.createBiquadFilter();
+    clackBp.type = 'bandpass';
+    clackBp.frequency.value = rand(1600, 2200);
+    clackBp.Q.value = 0.7;
+    const clackGain = ctx.createGain();
+    clackGain.gain.value = 0.3;
+    clack.connect(clackBp).connect(clackGain).connect(ctx.destination);
+
+    // 3) Keycap/case resonance — short low-mid "thock" body at bottom-out.
+    const bodyFreq = rand(220, 300);
+    const body = ctx.createOscillator();
+    body.type = 'triangle';
+    body.frequency.setValueAtTime(bodyFreq, clackStart);
+    body.frequency.exponentialRampToValueAtTime(
+      bodyFreq * 0.6,
+      clackStart + 0.05,
     );
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i += 1) {
-      const decay = (1 - i / data.length) ** 3;
-      data[i] = (Math.random() * 2 - 1) * decay;
-    }
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-    const bandpass = ctx.createBiquadFilter();
-    bandpass.type = 'bandpass';
-    bandpass.frequency.value = 2600;
-    bandpass.Q.value = 0.9;
-    const noiseGain = ctx.createGain();
-    noiseGain.gain.value = 0.35;
-    noise.connect(bandpass).connect(noiseGain).connect(ctx.destination);
-    noise.start(now);
-
-    // Low "thock" body for a mechanical feel.
-    const osc = ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(190, now);
-    osc.frequency.exponentialRampToValueAtTime(90, now + 0.05);
-    const oscGain = ctx.createGain();
-    oscGain.gain.setValueAtTime(0.22, now);
-    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-    osc.connect(oscGain).connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.07);
+    const bodyGain = ctx.createGain();
+    bodyGain.gain.setValueAtTime(0.0001, clackStart);
+    bodyGain.gain.exponentialRampToValueAtTime(0.18, clackStart + 0.004);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, clackStart + 0.06);
+    body.connect(bodyGain).connect(ctx.destination);
+    body.start(clackStart);
+    body.stop(clackStart + 0.07);
   } catch {
     // Audio is a nice-to-have; never let it break the click.
   }

@@ -4,6 +4,7 @@ import Header from './components/Header.jsx';
 import ClickZone from './components/ClickZone.jsx';
 import GeneratorList from './components/GeneratorList.jsx';
 import TerminalBackground from './components/TerminalBackground.jsx';
+import AudioToggle from './components/AudioToggle.jsx';
 import DevPanel from './components/DevPanel.jsx';
 import { useGameState } from './hooks/useGameState.js';
 
@@ -38,6 +39,7 @@ export default function App() {
       <TerminalBackground tps={tps} generators={generators} />
       <div className="app">
         <Header balance={balance} tps={tps} />
+        <AudioToggle />
         <div className="stage">
           <ClickZone onClick={onClick} />
         </div>
