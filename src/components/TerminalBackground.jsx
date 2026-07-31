@@ -9,7 +9,7 @@ import {
 import './TerminalBackground.css';
 
 // Viewport-fit caps that keep DOM work bounded regardless of tps.
-const MAX_LINES = 60; // scrolling window height, in lines (fills tall viewports)
+const MAX_LINES = 60; // absolute buffer ceiling; the live cap fits the viewport
 const FALLBACK_LINE_CHARS = 80; // used until the column can be measured
 const MONOSPACE_CHAR_RATIO = 0.6; // approx advance width per char, in em
 const MAX_TOKENS_PER_FRAME = MAX_LINES * 12; // guards against long tab-away gaps
@@ -52,6 +52,24 @@ export default function TerminalBackground({ tps, generators }) {
     };
     maxLineChars = computeMaxLineChars();
 
+    // Cap the buffer to the number of lines that actually fit the viewport so
+    // the stream scrolls immediately instead of piling up below the fold.
+    let maxLines = MAX_LINES;
+    const computeMaxLines = () => {
+      const el = screenRef.current;
+      if (!el) return maxLines;
+      const style = window.getComputedStyle(el);
+      const fontSize = parseFloat(style.fontSize) || 15;
+      const lineHeight = parseFloat(style.lineHeight) || fontSize * 1.5;
+      const padding =
+        (parseFloat(style.paddingTop) || 0) +
+        (parseFloat(style.paddingBottom) || 0);
+      const available = el.clientHeight - padding;
+      if (!(available > 0) || !(lineHeight > 0)) return maxLines;
+      return Math.max(4, Math.min(MAX_LINES, Math.ceil(available / lineHeight)));
+    };
+    maxLines = computeMaxLines();
+
     const render = () => {
       if (textRef.current) textRef.current.textContent = lines.join('\n');
     };
@@ -64,7 +82,7 @@ export default function TerminalBackground({ tps, generators }) {
       } else {
         lines[lines.length - 1] = candidate;
       }
-      while (lines.length > MAX_LINES) lines.shift();
+      while (lines.length > maxLines) lines.shift();
     };
 
     const emit = (count) => {
@@ -83,12 +101,14 @@ export default function TerminalBackground({ tps, generators }) {
 
     // Reduced motion: render a single static, faint fill and don't animate.
     if (reduceMotion) {
-      emit(MAX_LINES * 8);
+      emit(maxLines * 2);
       return undefined;
     }
 
     const onResize = () => {
       maxLineChars = computeMaxLineChars();
+      maxLines = computeMaxLines();
+      while (lines.length > maxLines) lines.shift();
     };
     window.addEventListener('resize', onResize);
 
