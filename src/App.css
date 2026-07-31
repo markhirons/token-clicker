@@ -1,59 +1,141 @@
 .app {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 2rem 1rem 3rem;
-  text-align: center;
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  width: 100%;
 }
 
-/* Header */
+/* Header — fixed at top-center, above the game. */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  padding: 1.25rem 1rem 0.75rem;
+  text-align: center;
+  pointer-events: none;
+}
+
 .header__title {
-  margin: 0 0 0.5rem;
-  font-size: 2rem;
+  margin: 0 0 0.25rem;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 1.75rem;
+  color: #33ff66;
+  text-shadow: 0 0 10px rgba(51, 255, 102, 0.5);
 }
 
 .header__balance {
-  margin: 0.25rem 0;
-  font-size: 1.75rem;
+  margin: 0.15rem 0;
+  font-size: 1.6rem;
+  color: #e6fff0;
 }
 
 .header__tps {
-  margin: 0 0 1rem;
-  color: #6b7280;
+  margin: 0;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  color: #6bd68a;
 }
 
-/* Click target */
+/* Stage — centers the keycap within the middle third of the screen. */
+.stage {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 33.3333vw;
+  width: 33.3333vw;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Click target — a big mechanical keyboard keycap. */
 .click-zone {
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  margin: 0 auto 2rem;
-  padding: 1.5rem 2.5rem;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 240px;
+  height: 240px;
+  padding: 0;
   border: none;
-  border-radius: 16px;
-  background: #4f46e5;
-  color: #fff;
-  font-size: 1.1rem;
+  border-radius: 20px;
+  background: linear-gradient(160deg, #3a4150 0%, #232833 60%, #1b1f27 100%);
+  color: #d7ffe6;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   cursor: pointer;
-  transition: transform 0.05s ease, background 0.15s ease;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.15),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.5),
+    0 10px 0 #10131a,
+    0 16px 22px rgba(0, 0, 0, 0.55),
+    0 0 30px rgba(51, 255, 102, 0.15);
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
 }
 
 .click-zone:hover {
-  background: #4338ca;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.18),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.5),
+    0 10px 0 #10131a,
+    0 16px 22px rgba(0, 0, 0, 0.55),
+    0 0 40px rgba(51, 255, 102, 0.3);
 }
 
 .click-zone:active {
-  transform: scale(0.97);
+  transform: translateY(8px);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.12),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.5),
+    0 2px 0 #10131a,
+    0 6px 10px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(51, 255, 102, 0.2);
 }
 
 .click-zone__emoji {
-  font-size: 2.5rem;
+  font-size: 4rem;
+  filter: drop-shadow(0 0 8px rgba(51, 255, 102, 0.5));
 }
 
-/* Generators */
+.click-zone__label {
+  font-size: 0.95rem;
+  color: #9effc0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Generators — right-docked retro terminal shop, one third of the screen. */
+.shop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  width: 33.3333vw;
+  max-width: none;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 5.5rem 1rem 1.5rem;
+  box-sizing: border-box;
+  background: transparent;
+  color: #b6ffcc;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+.shop__title {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  color: #33ff66;
+  text-shadow: 0 0 8px rgba(51, 255, 102, 0.5);
+}
+
 .generator-list {
   list-style: none;
-  margin: 0 0 2rem;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -64,10 +146,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid rgba(51, 255, 102, 0.3);
+  border-radius: 6px;
+  background: rgba(10, 25, 12, 0.5);
   text-align: left;
 }
 
@@ -78,43 +161,58 @@
 }
 
 .generator-card__name {
-  font-weight: 600;
+  font-weight: 700;
+  color: #33ff66;
 }
 
 .generator-card__blurb {
-  font-size: 0.85rem;
-  color: #6b7280;
+  font-size: 0.72rem;
+  color: #6bd68a;
 }
 
 .generator-card__stats {
-  font-size: 0.8rem;
-  color: #9ca3af;
+  font-size: 0.72rem;
+  color: #4f9e69;
 }
 
 .generator-card__buy {
   flex-shrink: 0;
-  padding: 0.5rem 0.9rem;
-  border: none;
-  border-radius: 8px;
-  background: #10b981;
-  color: #fff;
-  font-weight: 600;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #33ff66;
+  border-radius: 5px;
+  background: rgba(51, 255, 102, 0.12);
+  color: #33ff66;
+  font-family: inherit;
+  font-weight: 700;
   cursor: pointer;
+  text-shadow: 0 0 6px rgba(51, 255, 102, 0.5);
+}
+
+.generator-card__buy:hover:not(:disabled) {
+  background: rgba(51, 255, 102, 0.25);
 }
 
 .generator-card__buy:disabled {
-  background: #d1d5db;
-  color: #6b7280;
+  border-color: #374151;
+  background: transparent;
+  color: #4b5563;
   cursor: not-allowed;
+  text-shadow: none;
 }
 
-/* Reset */
+/* Reset — fixed bottom-center. */
 .reset {
-  padding: 0.5rem 1rem;
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 0.45rem 1rem;
   border: 1px solid #ef4444;
   border-radius: 8px;
-  background: transparent;
+  background: rgba(0, 0, 0, 0.4);
   color: #ef4444;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   cursor: pointer;
 }
 
@@ -122,3 +220,42 @@
   background: #ef4444;
   color: #fff;
 }
+
+/* Narrow screens: stack everything in normal flow so nothing overlaps. */
+@media (max-width: 768px) {
+  .app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem 1rem 2rem;
+  }
+
+  .header,
+  .stage,
+  .shop,
+  .reset {
+    position: static;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .stage {
+    left: auto;
+    width: auto;
+    margin: 1.5rem 0;
+  }
+
+  .shop {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    overflow-y: visible;
+    padding: 1rem;
+  }
+
+  .reset {
+    margin: 1.5rem auto 0;
+  }
+}
+

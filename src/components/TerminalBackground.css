@@ -1,0 +1,109 @@
+/* Decorative retro CRT terminal background.
+   Occupies the left third; never intercepts pointer events. */
+.terminal-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 33.3333vw;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #0b0f0b;
+}
+
+.terminal-bg__screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 1.5rem;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #33ff66;
+  opacity: 0.22;
+  text-shadow: 0 0 6px rgba(51, 255, 102, 0.6);
+}
+
+.terminal-bg__content {
+  display: block;
+}
+
+.terminal-bg__text {
+  white-space: pre-wrap;
+}
+
+/* Blinking block cursor at the stream head. */
+.terminal-bg__cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1em;
+  margin-left: 0.15em;
+  vertical-align: text-bottom;
+  background: #33ff66;
+  box-shadow: 0 0 6px rgba(51, 255, 102, 0.8);
+  animation: terminal-cursor-blink 1s steps(2, start) infinite;
+}
+
+/* Faint scanline overlay + subtle flicker. */
+.terminal-bg__scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.25) 3px,
+    rgba(0, 0, 0, 0.25) 4px
+  );
+  animation: terminal-flicker 3s steps(60) infinite;
+}
+
+@keyframes terminal-cursor-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes terminal-flicker {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  48% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.75;
+  }
+  52% {
+    opacity: 0.9;
+  }
+}
+
+/* Respect reduced-motion: freeze cursor and flicker. */
+@media (prefers-reduced-motion: reduce) {
+  .terminal-bg__cursor,
+  .terminal-bg__scanlines {
+    animation: none;
+  }
+}
+
+/* Narrow screens: the stream fills the whole background behind the stacked UI. */
+@media (max-width: 768px) {
+  .terminal-bg {
+    width: 100vw;
+  }
+}
