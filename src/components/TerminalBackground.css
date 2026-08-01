@@ -15,7 +15,10 @@
 .terminal-bg__screen {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  /* Bottom-anchor the stream so the newest line + cursor stay pinned to the
+     visible bottom edge; older lines scroll up and off the top (clipped by the
+     container's overflow: hidden), like a real terminal. */
+  justify-content: flex-end;
   margin: 0;
   padding: 1.5rem;
   width: 100%;

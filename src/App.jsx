@@ -3,7 +3,6 @@ import './App.css';
 import Header from './components/Header.jsx';
 import ClickZone from './components/ClickZone.jsx';
 import GeneratorList from './components/GeneratorList.jsx';
-import UpgradesPanel from './components/UpgradesPanel.jsx';
 import ProgressionMascot from './components/ProgressionMascot.jsx';
 import AchievementToast from './components/AchievementToast.jsx';
 import AchievementsPanel from './components/AchievementsPanel.jsx';
@@ -22,13 +21,11 @@ export default function App() {
     tps,
     clickPower,
     generators,
-    upgrades,
     achievements,
     toasts,
     dismissToast,
     onClick,
     onBuy,
-    onBuyUpgrade,
     onReset,
     dev,
   } = useGameState();
@@ -74,7 +71,7 @@ export default function App() {
         <div className="stage">
           <ProgressionMascot tps={tps} />
           <ClickZone onClick={onClick} clickPower={clickPower} />
-          <UpgradesPanel upgrades={upgrades} onBuyUpgrade={onBuyUpgrade} />
+          {/* UpgradesPanel hidden for now. */}
         </div>
         <aside className="shop" aria-label="Generators">
           <h2 className="shop__title">&gt; generators</h2>

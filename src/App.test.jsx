@@ -43,21 +43,6 @@ describe('App', () => {
     expect(within(balance).getByText('0')).toBeInTheDocument();
   });
 
-  it('renders the click-power upgrades panel', () => {
-    render(<App />);
-    expect(
-      screen.getByRole('complementary', { name: /click-power upgrades/i }),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Reinforced Keycaps')).toBeInTheDocument();
-  });
-
-  it('disables the first upgrade until it is affordable', () => {
-    render(<App />);
-    expect(
-      screen.getByRole('button', { name: /buy · 500/i }),
-    ).toBeDisabled();
-  });
-
   it('unlocks an achievement on the first click and shows it in the panel', async () => {
     render(<App />);
     await userEvent.click(
