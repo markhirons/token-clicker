@@ -3,6 +3,8 @@ import {
   costOf,
   canAfford,
   buyGenerator,
+  buyUpgrade,
+  clickPowerOf,
   totalTps,
   tick,
   click,
@@ -62,6 +64,87 @@ describe('click', () => {
     click(state);
     expect(state.balance).toBe(5);
   });
+
+  it('tracks lifetime earned and click count', () => {
+    const next = click({ balance: 0, owned: {}, totalEarned: 0, clickCount: 0 });
+    expect(next.totalEarned).toBe(CLICK_POWER);
+    expect(next.clickCount).toBe(1);
+  });
+
+  it('adds the upgraded click power when upgrades are owned', () => {
+    // reinforced-keycaps (x2) and mechanical-switches (x2) => power 4.
+    const state = {
+      balance: 0,
+      owned: {},
+      upgrades: { 'reinforced-keycaps': true, 'mechanical-switches': true },
+    };
+    expect(click(state).balance).toBe(4);
+  });
+});
+
+describe('clickPowerOf', () => {
+  it('is the base click power with no upgrades', () => {
+    expect(clickPowerOf({ balance: 0, owned: {} })).toBe(CLICK_POWER);
+  });
+
+  it('multiplies each owned upgrade multiplier together', () => {
+    // x2 * x3 = 6.
+    const state = {
+      upgrades: { 'reinforced-keycaps': true, 'predictive-autocomplete': true },
+    };
+    expect(clickPowerOf(state)).toBe(6);
+  });
+});
+
+describe('buyUpgrade', () => {
+  it('deducts the cost and marks the upgrade owned when affordable', () => {
+    const state = { balance: 500, owned: {}, upgrades: {} };
+    const next = buyUpgrade(state, 'reinforced-keycaps');
+    expect(next.balance).toBe(0);
+    expect(next.upgrades['reinforced-keycaps']).toBe(true);
+  });
+
+  it('returns the state unchanged for an unknown upgrade id', () => {
+    const state = { balance: 1000, owned: {}, upgrades: {} };
+    expect(buyUpgrade(state, 'not-real')).toBe(state);
+  });
+
+  it('returns the state unchanged when already owned', () => {
+    const state = {
+      balance: 1000,
+      owned: {},
+      upgrades: { 'reinforced-keycaps': true },
+    };
+    expect(buyUpgrade(state, 'reinforced-keycaps')).toBe(state);
+  });
+
+  it('returns the state unchanged when the prerequisite is not owned', () => {
+    const state = { balance: 1_000_000, owned: {}, upgrades: {} };
+    expect(buyUpgrade(state, 'mechanical-switches')).toBe(state);
+  });
+
+  it('returns the state unchanged when unaffordable', () => {
+    const state = { balance: 499, owned: {}, upgrades: {} };
+    expect(buyUpgrade(state, 'reinforced-keycaps')).toBe(state);
+  });
+
+  it('allows the next tier once its prerequisite is owned', () => {
+    const state = {
+      balance: 10000,
+      owned: {},
+      upgrades: { 'reinforced-keycaps': true },
+    };
+    const next = buyUpgrade(state, 'mechanical-switches');
+    expect(next.upgrades['mechanical-switches']).toBe(true);
+    expect(next.balance).toBe(0);
+  });
+
+  it('does not mutate the input state', () => {
+    const state = { balance: 500, owned: {}, upgrades: {} };
+    buyUpgrade(state, 'reinforced-keycaps');
+    expect(state.balance).toBe(500);
+    expect(state.upgrades['reinforced-keycaps']).toBeUndefined();
+  });
 });
 
 describe('buyGenerator', () => {
@@ -116,5 +199,11 @@ describe('tick', () => {
     const state = { balance: 0, owned: { chatbot: 1 } };
     tick(state, 1);
     expect(state.balance).toBe(0);
+  });
+
+  it('tracks passively earned tokens in totalEarned', () => {
+    const state = { balance: 0, owned: { chatbot: 2 }, totalEarned: 0 };
+    const next = tick(state, 0.5); // 2 tps * 0.5s = 1
+    expect(next.totalEarned).toBeCloseTo(1);
   });
 });

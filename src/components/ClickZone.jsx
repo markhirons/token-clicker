@@ -1,6 +1,7 @@
 // The big manual-click target, styled as a mechanical keyboard keycap.
 // Each click earns clickPower tokens and plays a synthesized key click.
 import { isAudioMuted } from '../services/audio.js';
+import { formatNumber } from '../services/format.js';
 
 // Shared audio context, created lazily on first user interaction so browsers
 // don't block it. Guarded so non-browser test envs (jsdom) simply stay silent.
@@ -78,7 +79,7 @@ function playKeyClick() {
   }
 }
 
-export default function ClickZone({ onClick }) {
+export default function ClickZone({ onClick, clickPower = 1 }) {
   const handleClick = () => {
     playKeyClick();
     onClick();
@@ -90,6 +91,7 @@ export default function ClickZone({ onClick }) {
         ✨
       </span>
       <span className="click-zone__label">Generate a token</span>
+      <span className="click-zone__power">+{formatNumber(clickPower)} / click</span>
     </button>
   );
 }

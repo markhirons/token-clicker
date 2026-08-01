@@ -42,4 +42,21 @@ describe('App', () => {
     );
     expect(within(balance).getByText('0')).toBeInTheDocument();
   });
+
+  it('unlocks an achievement on the first click and shows it in the panel', async () => {
+    render(<App />);
+    await userEvent.click(
+      screen.getByRole('button', { name: /generate a token/i }),
+    );
+
+    // A toast announces the unlock.
+    expect(await screen.findByText(/achievement unlocked/i)).toBeInTheDocument();
+    expect(screen.getByText('Hello, World')).toBeInTheDocument();
+
+    // The panel reflects the unlocked count.
+    await userEvent.click(
+      screen.getByRole('button', { name: /achievements \(1 of/i }),
+    );
+    expect(screen.getByText(/achievements \(1\//i)).toBeInTheDocument();
+  });
 });
