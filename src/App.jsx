@@ -3,7 +3,7 @@ import './App.css';
 import Header from './components/Header.jsx';
 import ClickZone from './components/ClickZone.jsx';
 import GeneratorList from './components/GeneratorList.jsx';
-import ProgressionMascot from './components/ProgressionMascot.jsx';
+import SingularityViz from './components/SingularityViz.jsx';
 import AchievementToast from './components/AchievementToast.jsx';
 import AchievementsPanel from './components/AchievementsPanel.jsx';
 import TerminalBackground from './components/TerminalBackground.jsx';
@@ -69,7 +69,7 @@ export default function App() {
           🏆 {unlockedCount}/{achievements.length}
         </button>
         <div className="stage">
-          <ProgressionMascot tps={tps} />
+          <SingularityViz tps={tps} />
           <ClickZone onClick={onClick} clickPower={clickPower} />
           {/* UpgradesPanel hidden for now. */}
         </div>
