@@ -4,12 +4,14 @@ import Header from './components/Header.jsx';
 import ClickZone from './components/ClickZone.jsx';
 import GeneratorList from './components/GeneratorList.jsx';
 import UpgradesPanel from './components/UpgradesPanel.jsx';
+import ProgressionMascot from './components/ProgressionMascot.jsx';
 import AchievementToast from './components/AchievementToast.jsx';
 import AchievementsPanel from './components/AchievementsPanel.jsx';
 import TerminalBackground from './components/TerminalBackground.jsx';
 import AudioToggle from './components/AudioToggle.jsx';
 import DevPanel from './components/DevPanel.jsx';
 import { useGameState } from './hooks/useGameState.js';
+import { useAccentTheme } from './hooks/useAccentTheme.js';
 
 // Type this sequence (with no text field focused) to reveal the dev panel.
 const DEV_SEQUENCE = 'dev';
@@ -32,6 +34,8 @@ export default function App() {
   } = useGameState();
   const [devOpen, setDevOpen] = useState(false);
   const [achievementsOpen, setAchievementsOpen] = useState(false);
+
+  useAccentTheme(tps);
 
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
 
@@ -68,6 +72,7 @@ export default function App() {
           🏆 {unlockedCount}/{achievements.length}
         </button>
         <div className="stage">
+          <ProgressionMascot tps={tps} />
           <ClickZone onClick={onClick} clickPower={clickPower} />
           <UpgradesPanel upgrades={upgrades} onBuyUpgrade={onBuyUpgrade} />
         </div>

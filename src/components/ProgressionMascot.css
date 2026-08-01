@@ -1,0 +1,26 @@
+/* Evolving ASCII mascot in the stage. Colour tracks the global accent ramp. */
+.mascot {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: hsl(var(--accent-h) var(--accent-s) var(--accent-l));
+  transition: color 0.6s ease, text-shadow 0.6s ease;
+}
+
+.mascot__art {
+  margin: 0;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 1.15rem;
+  line-height: 1.15;
+  white-space: pre;
+  text-shadow: 0 0 10px hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.6);
+}
+
+.mascot__label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+}

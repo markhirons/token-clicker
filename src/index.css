@@ -4,6 +4,12 @@
   color-scheme: light dark;
   color: rgba(255, 255, 255, 0.87);
   background-color: #0b0f0b;
+
+  /* Progression accent — ramps green -> red -> white-hot with tps (set in JS). */
+  --accent-h: 135;
+  --accent-s: 100%;
+  --accent-l: 60%;
+  --accent: hsl(var(--accent-h) var(--accent-s) var(--accent-l));
 }
 
 * {
