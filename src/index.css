@@ -10,6 +10,11 @@
   --accent-s: 100%;
   --accent-l: 60%;
   --accent: hsl(var(--accent-h) var(--accent-s) var(--accent-l));
+  /* Hue-tracking tints so secondary text ramps with the accent instead of
+     staying green: soft (secondary), dim (muted meta), pale (near-white). */
+  --accent-soft: hsl(var(--accent-h) 70% 68%);
+  --accent-dim: hsl(var(--accent-h) 45% 58%);
+  --accent-pale: hsl(var(--accent-h) 100% 92%);
 }
 
 * {

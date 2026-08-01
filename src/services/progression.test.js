@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
   progressionRatio,
-  progressionStage,
+  singularityPhase,
+  accentHsl,
   accentVars,
 } from './progression.js';
-import { MASCOT_FRAMES } from '../data/mascot.js';
+import { PHASES } from '../data/singularity.js';
 
 describe('progressionRatio', () => {
   it('is 0 at zero or negative tps', () => {
@@ -26,23 +27,54 @@ describe('progressionRatio', () => {
   });
 });
 
-describe('progressionStage', () => {
-  it('starts at the first frame with no production', () => {
-    expect(progressionStage(0)).toBe(0);
+describe('singularityPhase', () => {
+  it('starts at the first phase with no production', () => {
+    const { index, blend } = singularityPhase(0);
+    expect(index).toBe(0);
+    expect(blend).toBe(0);
   });
 
-  it('reaches the final frame at max production', () => {
-    expect(progressionStage(1e8)).toBe(MASCOT_FRAMES.length - 1);
-    expect(progressionStage(1e40)).toBe(MASCOT_FRAMES.length - 1);
+  it('reaches the final phase at max production', () => {
+    expect(singularityPhase(1e8).index).toBe(PHASES.length - 1);
+    expect(singularityPhase(1e40).index).toBe(PHASES.length - 1);
   });
 
   it('is monotonic and stays within bounds', () => {
     const samples = [0, 5, 50, 5_000, 500_000, 5_000_000, 1e8];
-    const stages = samples.map(progressionStage);
-    for (let i = 0; i < stages.length; i += 1) {
-      expect(stages[i]).toBeGreaterThanOrEqual(0);
-      expect(stages[i]).toBeLessThan(MASCOT_FRAMES.length);
-      if (i > 0) expect(stages[i]).toBeGreaterThanOrEqual(stages[i - 1]);
+    const indices = samples.map((tps) => singularityPhase(tps).index);
+    for (let i = 0; i < indices.length; i += 1) {
+      expect(indices[i]).toBeGreaterThanOrEqual(0);
+      expect(indices[i]).toBeLessThan(PHASES.length);
+      if (i > 0) expect(indices[i]).toBeGreaterThanOrEqual(indices[i - 1]);
+    }
+  });
+
+  it('reports a 0..1 blend within the current band', () => {
+    const samples = [0, 5, 50, 5_000, 500_000, 5_000_000, 1e8];
+    for (const tps of samples) {
+      const { blend } = singularityPhase(tps);
+      expect(blend).toBeGreaterThanOrEqual(0);
+      expect(blend).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+describe('accentHsl', () => {
+  it('is green (135 100% 60%) at zero production', () => {
+    expect(accentHsl(0)).toEqual({ h: 135, s: 100, l: 60 });
+  });
+
+  it('turns red and white-hot at max production', () => {
+    const { h, l } = accentHsl(1e8);
+    expect(h).toBe(0);
+    expect(l).toBeGreaterThan(60);
+  });
+
+  it('has a non-increasing hue as tps rises', () => {
+    const samples = [0, 10, 1_000, 100_000, 10_000_000, 1e8];
+    const hues = samples.map((tps) => accentHsl(tps).h);
+    for (let i = 1; i < hues.length; i += 1) {
+      expect(hues[i]).toBeLessThanOrEqual(hues[i - 1]);
     }
   });
 });
@@ -60,13 +92,5 @@ describe('accentVars', () => {
     const vars = accentVars(1e8);
     expect(vars['--accent-h']).toBe('0');
     expect(Number.parseInt(vars['--accent-l'], 10)).toBeGreaterThan(60);
-  });
-
-  it('has a non-increasing hue as tps rises', () => {
-    const samples = [0, 10, 1_000, 100_000, 10_000_000, 1e8];
-    const hues = samples.map((tps) => Number(accentVars(tps)['--accent-h']));
-    for (let i = 1; i < hues.length; i += 1) {
-      expect(hues[i]).toBeLessThanOrEqual(hues[i - 1]);
-    }
   });
 });

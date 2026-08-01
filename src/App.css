@@ -28,13 +28,13 @@
 .header__balance {
   margin: 0.15rem 0;
   font-size: 1.6rem;
-  color: #e6fff0;
+  color: var(--accent-pale);
 }
 
 .header__tps {
   margin: 0;
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  color: #6bd68a;
+  color: var(--accent-soft);
 }
 
 /* Stage — stacks the keycap and its upgrades in the middle third. */
@@ -72,7 +72,7 @@
   border: none;
   border-radius: 20px;
   background: linear-gradient(160deg, #3a4150 0%, #232833 60%, #1b1f27 100%);
-  color: #d7ffe6;
+  color: var(--accent-pale);
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   cursor: pointer;
   box-shadow:
@@ -110,7 +110,7 @@
 
 .click-zone__label {
   font-size: 0.95rem;
-  color: #9effc0;
+  color: var(--accent-soft);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -130,7 +130,7 @@
   overflow-y: auto;
   box-sizing: border-box;
   background: transparent;
-  color: #b6ffcc;
+  color: var(--accent-pale);
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
@@ -180,12 +180,12 @@
 }
 
 .upgrade-card__mult {
-  color: #9effc0;
+  color: var(--accent-soft);
 }
 
 .upgrade-card__blurb {
   font-size: 0.72rem;
-  color: #6bd68a;
+  color: var(--accent-soft);
 }
 
 .upgrade-card__buy {
@@ -369,12 +369,12 @@
 
 .achievement-item__name {
   font-weight: 700;
-  color: #d7ffe6;
+  color: var(--accent-pale);
 }
 
 .achievement-item__desc {
   font-size: 0.72rem;
-  color: #6bd68a;
+  color: var(--accent-soft);
 }
 
 /* Generators — right-docked retro terminal shop, one third of the screen. */
@@ -390,7 +390,7 @@
   padding: 5.5rem 1rem 1.5rem;
   box-sizing: border-box;
   background: transparent;
-  color: #b6ffcc;
+  color: var(--accent-pale);
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
@@ -436,12 +436,12 @@
 
 .generator-card__blurb {
   font-size: 0.72rem;
-  color: #6bd68a;
+  color: var(--accent-soft);
 }
 
 .generator-card__stats {
   font-size: 0.72rem;
-  color: #4f9e69;
+  color: var(--accent-dim);
 }
 
 .generator-card__buy {
@@ -502,10 +502,10 @@
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: 1px solid #33ff66;
+  border: 1px solid var(--accent);
   border-radius: 8px;
   background: rgba(0, 0, 0, 0.4);
-  color: #33ff66;
+  color: var(--accent);
   font-size: 1.1rem;
   line-height: 1;
   cursor: pointer;
