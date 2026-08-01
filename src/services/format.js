@@ -32,3 +32,19 @@ export function formatNumber(value) {
   const unit = UNITS.find((u) => abs >= u.value);
   return `${trimZero((value / unit.value).toFixed(1))}${unit.suffix}`;
 }
+
+// Like formatNumber but keeps full digits (grouped with separators) up to 9
+// digits so the running total stays legible and visibly climbing; values of a
+// billion or more fall back to the abbreviated form.
+export function formatFull(value) {
+  if (!Number.isFinite(value)) return '0';
+
+  const abs = Math.abs(value);
+  if (abs < 1e9) {
+    return Number.isInteger(value)
+      ? value.toLocaleString()
+      : trimZero(value.toFixed(1));
+  }
+
+  return formatNumber(value);
+}
