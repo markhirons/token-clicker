@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GENERATORS } from '../data/generators.js';
+import { UPGRADES } from '../data/upgrades.js';
+import { ACHIEVEMENTS } from '../data/achievements.js';
 import {
   buyGenerator,
+  buyUpgrade,
+  canAfford,
   click,
+  clickPowerOf,
   costOf,
   totalTps,
 } from '../services/gameEngine.js';
+import { checkAchievements } from '../services/achievements.js';
 import { loadState, saveState, resetState } from '../services/storage.js';
 import {
   addTokens,
@@ -22,6 +28,7 @@ const AUTOSAVE_MS = 5000; // how often we persist to localStorage
 // Components stay presentational and drive the game through the handlers below.
 export function useGameState() {
   const [state, setState] = useState(loadState);
+  const [toasts, setToasts] = useState([]);
 
   // Latest state for effects that run outside React's render cycle
   // (autosave interval, unload handler) without re-subscribing each change.
@@ -38,10 +45,29 @@ export function useGameState() {
       setState((prev) => {
         const gained = totalTps(prev.owned) * elapsedSeconds;
         if (gained === 0) return prev;
-        return { ...prev, balance: prev.balance + gained };
+        return {
+          ...prev,
+          balance: prev.balance + gained,
+          totalEarned: (prev.totalEarned ?? 0) + gained,
+        };
       });
     }, TICK_MS);
     return () => clearInterval(id);
+  }, []);
+
+  // Unlock achievements after any state change and enqueue toasts for new ones.
+  useEffect(() => {
+    const { state: checked, unlocked } = checkAchievements(state);
+    if (unlocked.length === 0) return;
+    setState(checked);
+    setToasts((prev) => [
+      ...prev,
+      ...unlocked.map((id) => ACHIEVEMENTS.find((a) => a.id === id)),
+    ]);
+  }, [state]);
+
+  const dismissToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
   }, []);
 
   // Autosave periodically and once more on unload.
@@ -63,7 +89,15 @@ export function useGameState() {
     [],
   );
 
-  const onReset = useCallback(() => setState(resetState()), []);
+  const onBuyUpgrade = useCallback(
+    (upgradeId) => setState((prev) => buyUpgrade(prev, upgradeId)),
+    [],
+  );
+
+  const onReset = useCallback(() => {
+    setToasts([]);
+    setState(resetState());
+  }, []);
 
   // Dev-only cheats for testing later game stages (revealed via a typed
   // sequence in the UI). All go through pure, immutable devTools helpers.
@@ -79,6 +113,7 @@ export function useGameState() {
   );
 
   const tps = totalTps(state.owned);
+  const clickPower = clickPowerOf(state);
 
   // Per-generator view data the UI needs (owned count + next cost).
   const generators = GENERATORS.map((generator) => {
@@ -86,12 +121,35 @@ export function useGameState() {
     return { ...generator, owned, cost: costOf(generator.baseCost, owned) };
   });
 
+  // Per-upgrade view data: owned, whether the prerequisite is met, affordability.
+  const purchased = state.upgrades ?? {};
+  const upgrades = UPGRADES.map((upgrade) => ({
+    ...upgrade,
+    owned: Boolean(purchased[upgrade.id]),
+    unlocked: !upgrade.requires || Boolean(purchased[upgrade.requires]),
+    affordable: canAfford(state.balance, upgrade.cost),
+  }));
+
+  // Per-achievement view data: locked/unlocked state for the panel.
+  const unlockedMap = state.achievements ?? {};
+  const achievements = ACHIEVEMENTS.map((achievement) => ({
+    ...achievement,
+    unlocked: Boolean(unlockedMap[achievement.id]),
+    unlockedAt: unlockedMap[achievement.id] ?? null,
+  }));
+
   return {
     balance: state.balance,
     tps,
+    clickPower,
     generators,
+    upgrades,
+    achievements,
+    toasts,
+    dismissToast,
     onClick,
     onBuy,
+    onBuyUpgrade,
     onReset,
     dev,
   };

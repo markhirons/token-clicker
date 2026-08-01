@@ -4,9 +4,21 @@
 
 const STORAGE_KEY = 'ai-token-clicker/save';
 
-// A brand-new game: no tokens, nothing owned.
+// A brand-new game: no tokens, nothing owned, no upgrades or achievements.
 export function freshState() {
-  return { balance: 0, owned: {} };
+  return {
+    balance: 0,
+    owned: {},
+    upgrades: {},
+    achievements: {},
+    totalEarned: 0,
+    clickCount: 0,
+  };
+}
+
+// Fill in any fields a save is missing so older saves load without breaking.
+function normalize(state) {
+  return { ...freshState(), ...state };
 }
 
 // True only for a well-formed persisted state shape.
@@ -28,7 +40,7 @@ export function loadState() {
     if (raw === null) return freshState();
 
     const parsed = JSON.parse(raw);
-    return isValidState(parsed) ? parsed : freshState();
+    return isValidState(parsed) ? normalize(parsed) : freshState();
   } catch {
     return freshState();
   }

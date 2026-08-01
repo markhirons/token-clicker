@@ -3,6 +3,9 @@ import './App.css';
 import Header from './components/Header.jsx';
 import ClickZone from './components/ClickZone.jsx';
 import GeneratorList from './components/GeneratorList.jsx';
+import UpgradesPanel from './components/UpgradesPanel.jsx';
+import AchievementToast from './components/AchievementToast.jsx';
+import AchievementsPanel from './components/AchievementsPanel.jsx';
 import TerminalBackground from './components/TerminalBackground.jsx';
 import AudioToggle from './components/AudioToggle.jsx';
 import DevPanel from './components/DevPanel.jsx';
@@ -12,9 +15,25 @@ import { useGameState } from './hooks/useGameState.js';
 const DEV_SEQUENCE = 'dev';
 
 export default function App() {
-  const { balance, tps, generators, onClick, onBuy, onReset, dev } =
-    useGameState();
+  const {
+    balance,
+    tps,
+    clickPower,
+    generators,
+    upgrades,
+    achievements,
+    toasts,
+    dismissToast,
+    onClick,
+    onBuy,
+    onBuyUpgrade,
+    onReset,
+    dev,
+  } = useGameState();
   const [devOpen, setDevOpen] = useState(false);
+  const [achievementsOpen, setAchievementsOpen] = useState(false);
+
+  const unlockedCount = achievements.filter((a) => a.unlocked).length;
 
   // Reveal the dev panel when the secret sequence is typed.
   useEffect(() => {
@@ -40,8 +59,17 @@ export default function App() {
       <div className="app">
         <Header balance={balance} tps={tps} />
         <AudioToggle />
+        <button
+          type="button"
+          className="achievements-toggle"
+          onClick={() => setAchievementsOpen(true)}
+          aria-label={`Achievements (${unlockedCount} of ${achievements.length} unlocked)`}
+        >
+          🏆 {unlockedCount}/{achievements.length}
+        </button>
         <div className="stage">
-          <ClickZone onClick={onClick} />
+          <ClickZone onClick={onClick} clickPower={clickPower} />
+          <UpgradesPanel upgrades={upgrades} onBuyUpgrade={onBuyUpgrade} />
         </div>
         <aside className="shop" aria-label="Generators">
           <h2 className="shop__title">&gt; generators</h2>
@@ -55,6 +83,13 @@ export default function App() {
           Reset progress
         </button>
       </div>
+      <AchievementToast toasts={toasts} onDismiss={dismissToast} />
+      {achievementsOpen && (
+        <AchievementsPanel
+          achievements={achievements}
+          onClose={() => setAchievementsOpen(false)}
+        />
+      )}
       {devOpen && (
         <DevPanel
           dev={dev}

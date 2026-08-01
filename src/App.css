@@ -37,7 +37,7 @@
   color: #6bd68a;
 }
 
-/* Stage — centers the keycap within the middle third of the screen. */
+/* Stage — stacks the keycap and its upgrades in the middle third. */
 .stage {
   position: fixed;
   top: 0;
@@ -46,8 +46,13 @@
   width: 33.3333vw;
   z-index: 2;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 1.5rem;
+  padding: 5.5rem 0 2rem;
+  box-sizing: border-box;
+  overflow-y: auto;
   pointer-events: none;
 }
 
@@ -106,6 +111,268 @@
   color: #9effc0;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+}
+
+.click-zone__power {
+  font-size: 0.8rem;
+  color: #33ff66;
+  font-weight: 700;
+  text-shadow: 0 0 6px rgba(51, 255, 102, 0.5);
+}
+
+/* Upgrades — a compact panel beneath the click button. */
+.upgrades {
+  pointer-events: auto;
+  width: min(340px, 90%);
+  max-height: 34vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: transparent;
+  color: #b6ffcc;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+.upgrades__title {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  color: #33ff66;
+  text-shadow: 0 0 8px rgba(51, 255, 102, 0.5);
+}
+
+.upgrade-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.upgrade-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid rgba(51, 255, 102, 0.3);
+  border-radius: 6px;
+  background: rgba(10, 25, 12, 0.5);
+  text-align: left;
+}
+
+.upgrade-card[data-owned] {
+  border-color: rgba(51, 255, 102, 0.6);
+  background: rgba(51, 255, 102, 0.08);
+}
+
+.upgrade-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.upgrade-card__name {
+  font-weight: 700;
+  color: #33ff66;
+}
+
+.upgrade-card__mult {
+  color: #9effc0;
+}
+
+.upgrade-card__blurb {
+  font-size: 0.72rem;
+  color: #6bd68a;
+}
+
+.upgrade-card__buy {
+  flex-shrink: 0;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #33ff66;
+  border-radius: 5px;
+  background: rgba(51, 255, 102, 0.12);
+  color: #33ff66;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-shadow: 0 0 6px rgba(51, 255, 102, 0.5);
+}
+
+.upgrade-card__buy:hover:not(:disabled) {
+  background: rgba(51, 255, 102, 0.25);
+}
+
+.upgrade-card__buy:disabled {
+  border-color: #374151;
+  background: transparent;
+  color: #4b5563;
+  cursor: not-allowed;
+  text-shadow: none;
+}
+
+/* Achievements toggle — fixed top-left. */
+.achievements-toggle {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 3;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #ffd447;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.4);
+  color: #ffd447;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.achievements-toggle:hover {
+  background: #ffd447;
+  color: #0b0f0b;
+}
+
+/* Achievement unlock toasts — stacked bottom-right. */
+.achievement-toasts {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 5;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.achievement-toast {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #ffd447;
+  border-radius: 8px;
+  background: rgba(10, 15, 8, 0.92);
+  box-shadow: 0 0 18px rgba(255, 212, 71, 0.35);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+.achievement-toast__badge {
+  font-size: 1.4rem;
+}
+
+.achievement-toast__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.achievement-toast__label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ffd447;
+}
+
+.achievement-toast__name {
+  font-weight: 700;
+  color: #fff6d6;
+}
+
+/* Achievements panel — centered modal over a dimming overlay. */
+.achievements-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.achievements-panel {
+  width: min(560px, 100%);
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 1.25rem;
+  border: 1px solid #33ff66;
+  border-radius: 10px;
+  background: rgba(6, 12, 7, 0.98);
+  box-shadow: 0 0 40px rgba(51, 255, 102, 0.25);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+.achievements-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.achievements-panel__title {
+  margin: 0;
+  font-size: 1rem;
+  color: #33ff66;
+  text-shadow: 0 0 8px rgba(51, 255, 102, 0.5);
+}
+
+.achievements-panel__close {
+  border: 1px solid #33ff66;
+  border-radius: 6px;
+  background: transparent;
+  color: #33ff66;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+}
+
+.achievements-panel__close:hover {
+  background: #33ff66;
+  color: #0b0f0b;
+}
+
+.achievement-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.achievement-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid rgba(51, 255, 102, 0.2);
+  border-radius: 6px;
+  background: rgba(10, 25, 12, 0.4);
+  opacity: 0.55;
+}
+
+.achievement-item[data-unlocked] {
+  opacity: 1;
+  border-color: rgba(255, 212, 71, 0.5);
+}
+
+.achievement-item__badge {
+  font-size: 1.3rem;
+}
+
+.achievement-item__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.achievement-item__name {
+  font-weight: 700;
+  color: #d7ffe6;
+}
+
+.achievement-item__desc {
+  font-size: 0.72rem;
+  color: #6bd68a;
 }
 
 /* Generators — right-docked retro terminal shop, one third of the screen. */
@@ -259,6 +526,7 @@
   .header,
   .stage,
   .shop,
+  .upgrades,
   .reset {
     position: static;
     transform: none;
@@ -271,7 +539,8 @@
     margin: 1.5rem 0;
   }
 
-  .shop {
+  .shop,
+  .upgrades {
     width: 100%;
     max-width: 100%;
     height: auto;
