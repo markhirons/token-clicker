@@ -10,10 +10,15 @@ describe('Header', () => {
     ).toBeInTheDocument();
   });
 
-  it('floors and abbreviates the balance', () => {
+  it('floors and shows the balance in full digits', () => {
     render(<Header balance={1234.9} tps={0} />);
-    expect(screen.getByText('1.2K')).toBeInTheDocument();
+    expect(screen.getByText('1,234')).toBeInTheDocument();
     expect(screen.getByText(/tokens$/)).toBeInTheDocument();
+  });
+
+  it('abbreviates the balance at a billion and beyond', () => {
+    render(<Header balance={5_100_000_000} tps={0} />);
+    expect(screen.getByText('5.1B')).toBeInTheDocument();
   });
 
   it('shows the production rate', () => {
