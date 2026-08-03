@@ -3,13 +3,20 @@ import {
   costOf,
   canAfford,
   buyGenerator,
+  buyGeneratorUpgrade,
   buyUpgrade,
   clickPowerOf,
+  generatorMultiplier,
+  generatorUpgradeCost,
   totalTps,
   tick,
   click,
 } from './gameEngine.js';
-import { GENERATORS, CLICK_POWER } from '../data/generators.js';
+import {
+  GENERATORS,
+  CLICK_POWER,
+  MAX_GENERATOR_UPGRADE,
+} from '../data/generators.js';
 
 const AUTOCOMPLETE = GENERATORS[0]; // baseCost 15, baseTps 0.1
 const CHATBOT = GENERATORS[1]; // baseCost 100, baseTps 1
@@ -50,6 +57,78 @@ describe('totalTps', () => {
 
   it('ignores unknown generator ids', () => {
     expect(totalTps({ 'not-real': 5 })).toBe(0);
+  });
+
+  it('applies per-generator upgrade multipliers', () => {
+    // 2 chatbot (1 tps) at level 2 => x4 => 8 tps.
+    expect(totalTps({ chatbot: 2 }, { chatbot: 2 })).toBeCloseTo(8);
+  });
+});
+
+describe('generatorMultiplier', () => {
+  it('is 1 at level 0 and doubles each level', () => {
+    expect(generatorMultiplier(0)).toBe(1);
+    expect(generatorMultiplier(1)).toBe(2);
+    expect(generatorMultiplier(MAX_GENERATOR_UPGRADE)).toBe(
+      2 ** MAX_GENERATOR_UPGRADE,
+    );
+  });
+
+  it('treats a missing level as 0', () => {
+    expect(generatorMultiplier(undefined)).toBe(1);
+  });
+});
+
+describe('generatorUpgradeCost', () => {
+  it('is 15x baseCost for the first level', () => {
+    expect(generatorUpgradeCost(100, 0)).toBe(1500);
+  });
+
+  it('grows 8x per level', () => {
+    expect(generatorUpgradeCost(100, 1)).toBe(12000);
+    expect(generatorUpgradeCost(100, 2)).toBe(96000);
+  });
+});
+
+describe('buyGeneratorUpgrade', () => {
+  it('deducts the cost and raises the level when affordable', () => {
+    const state = { balance: 1500, owned: {}, generatorUpgrades: {} };
+    const next = buyGeneratorUpgrade(state, 'chatbot');
+    expect(next.balance).toBe(0);
+    expect(next.generatorUpgrades.chatbot).toBe(1);
+  });
+
+  it('charges the escalated cost for later levels', () => {
+    const state = { balance: 12000, owned: {}, generatorUpgrades: { chatbot: 1 } };
+    const next = buyGeneratorUpgrade(state, 'chatbot');
+    expect(next.balance).toBe(0);
+    expect(next.generatorUpgrades.chatbot).toBe(2);
+  });
+
+  it('returns the state unchanged for an unknown generator id', () => {
+    const state = { balance: 1e12, owned: {}, generatorUpgrades: {} };
+    expect(buyGeneratorUpgrade(state, 'not-real')).toBe(state);
+  });
+
+  it('returns the state unchanged when already at max level', () => {
+    const state = {
+      balance: 1e12,
+      owned: {},
+      generatorUpgrades: { chatbot: MAX_GENERATOR_UPGRADE },
+    };
+    expect(buyGeneratorUpgrade(state, 'chatbot')).toBe(state);
+  });
+
+  it('returns the state unchanged when unaffordable', () => {
+    const state = { balance: 1499, owned: {}, generatorUpgrades: {} };
+    expect(buyGeneratorUpgrade(state, 'chatbot')).toBe(state);
+  });
+
+  it('does not mutate the input state', () => {
+    const state = { balance: 1500, owned: {}, generatorUpgrades: {} };
+    buyGeneratorUpgrade(state, 'chatbot');
+    expect(state.balance).toBe(1500);
+    expect(state.generatorUpgrades.chatbot).toBeUndefined();
   });
 });
 
@@ -93,6 +172,17 @@ describe('clickPowerOf', () => {
       upgrades: { 'reinforced-keycaps': true, 'predictive-autocomplete': true },
     };
     expect(clickPowerOf(state)).toBe(6);
+  });
+
+  it('adds a 2% share of total production to the base', () => {
+    // base 1 + 2% of 100 tps (100 chatbot) = 1 + 2 = 3.
+    const state = { balance: 0, owned: { chatbot: 100 } };
+    expect(clickPowerOf(state)).toBeCloseTo(3);
+  });
+
+  it('applies the frenzy multiplier to the whole click power', () => {
+    const state = { balance: 0, owned: {} };
+    expect(clickPowerOf(state, 10)).toBe(CLICK_POWER * 10);
   });
 });
 

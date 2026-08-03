@@ -9,6 +9,7 @@ export function freshState() {
   return {
     balance: 0,
     owned: {},
+    generatorUpgrades: {},
     upgrades: {},
     achievements: {},
     totalEarned: 0,

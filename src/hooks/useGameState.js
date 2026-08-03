@@ -1,16 +1,30 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { GENERATORS } from '../data/generators.js';
+import {
+  GENERATORS,
+  MAX_GENERATOR_UPGRADE,
+} from '../data/generators.js';
 import { UPGRADES } from '../data/upgrades.js';
 import { ACHIEVEMENTS } from '../data/achievements.js';
 import {
   buyGenerator,
+  buyGeneratorUpgrade,
   buyUpgrade,
   canAfford,
   click,
   clickPowerOf,
   costOf,
+  generatorMultiplier,
+  generatorUpgradeCost,
   totalTps,
 } from '../services/gameEngine.js';
+import {
+  FRENZY_MULTIPLIER,
+  GOLDEN_LIFETIME_MS,
+  frenzyEndTime,
+  goldenUnlocked,
+  isFrenzyActive,
+  rollSpawnDelay,
+} from '../services/frenzy.js';
 import { checkAchievements } from '../services/achievements.js';
 import { loadState, saveState, resetState } from '../services/storage.js';
 import {
@@ -29,11 +43,19 @@ const AUTOSAVE_MS = 5000; // how often we persist to localStorage
 export function useGameState() {
   const [state, setState] = useState(loadState);
   const [toasts, setToasts] = useState([]);
+  // Frenzy end timestamp (0 = inactive); transient, never persisted.
+  const [frenzyUntil, setFrenzyUntil] = useState(0);
+  // Currently visible golden token ({ id, left } in %) or null.
+  const [golden, setGolden] = useState(null);
 
   // Latest state for effects that run outside React's render cycle
   // (autosave interval, unload handler) without re-subscribing each change.
   const stateRef = useRef(state);
   stateRef.current = state;
+
+  // Latest frenzy deadline for the click handler without re-subscribing.
+  const frenzyUntilRef = useRef(frenzyUntil);
+  frenzyUntilRef.current = frenzyUntil;
 
   // Passive production: add totalTps * elapsedSeconds every tick.
   useEffect(() => {
@@ -43,7 +65,8 @@ export function useGameState() {
       const elapsedSeconds = (now - lastTime) / 1000;
       lastTime = now;
       setState((prev) => {
-        const gained = totalTps(prev.owned) * elapsedSeconds;
+        const gained =
+          totalTps(prev.owned, prev.generatorUpgrades ?? {}) * elapsedSeconds;
         if (gained === 0) return prev;
         return {
           ...prev,
@@ -82,10 +105,21 @@ export function useGameState() {
     };
   }, []);
 
-  const onClick = useCallback(() => setState((prev) => click(prev)), []);
+  const onClick = useCallback(
+    () =>
+      setState((prev) =>
+        click(prev, isFrenzyActive(frenzyUntilRef.current) ? FRENZY_MULTIPLIER : 1),
+      ),
+    [],
+  );
 
   const onBuy = useCallback(
     (generatorId) => setState((prev) => buyGenerator(prev, generatorId)),
+    [],
+  );
+
+  const onUpgradeGenerator = useCallback(
+    (generatorId) => setState((prev) => buyGeneratorUpgrade(prev, generatorId)),
     [],
   );
 
@@ -94,8 +128,16 @@ export function useGameState() {
     [],
   );
 
+  // Clicking the golden token starts a frenzy and clears it from the screen.
+  const onGoldenClick = useCallback(() => {
+    setGolden(null);
+    setFrenzyUntil(frenzyEndTime());
+  }, []);
+
   const onReset = useCallback(() => {
     setToasts([]);
+    setFrenzyUntil(0);
+    setGolden(null);
     setState(resetState());
   }, []);
 
@@ -112,14 +154,60 @@ export function useGameState() {
     [],
   );
 
-  const tps = totalTps(state.owned);
-  const clickPower = clickPowerOf(state);
+  const generatorUpgrades = state.generatorUpgrades ?? {};
+  const tps = totalTps(state.owned, generatorUpgrades);
+  const frenzyActive = isFrenzyActive(frenzyUntil);
+  const clickPower = clickPowerOf(state, frenzyActive ? FRENZY_MULTIPLIER : 1);
 
-  // Per-generator view data the UI needs (owned count + next cost).
+  // Per-generator view data the UI needs: owned count, next cost, and the
+  // per-generator upgrade level, multiplier, cost, and affordability.
   const generators = GENERATORS.map((generator) => {
     const owned = state.owned[generator.id] ?? 0;
-    return { ...generator, owned, cost: costOf(generator.baseCost, owned) };
+    const level = generatorUpgrades[generator.id] ?? 0;
+    const maxed = level >= MAX_GENERATOR_UPGRADE;
+    const multiplier = generatorMultiplier(level);
+    const upgradeCost = maxed
+      ? null
+      : generatorUpgradeCost(generator.baseCost, level);
+    return {
+      ...generator,
+      owned,
+      cost: costOf(generator.baseCost, owned),
+      level,
+      maxLevel: MAX_GENERATOR_UPGRADE,
+      multiplier,
+      effectiveTps: generator.baseTps * multiplier,
+      upgradeCost,
+      maxed,
+      upgradeAffordable: !maxed && canAfford(state.balance, upgradeCost),
+    };
   });
+
+  // Golden tokens only appear once mid-tier generators are owned. Once unlocked,
+  // schedule recurring spawns; each token drifts away after its lifetime.
+  const goldenReady = goldenUnlocked(generators);
+  useEffect(() => {
+    if (!goldenReady) return undefined;
+    let spawnTimer;
+    let lifeTimer;
+    const scheduleNext = () => {
+      spawnTimer = setTimeout(spawn, rollSpawnDelay());
+    };
+    function spawn() {
+      const id = Date.now();
+      const left = 8 + Math.random() * 80; // horizontal position, in %
+      setGolden({ id, left });
+      lifeTimer = setTimeout(() => {
+        setGolden((current) => (current && current.id === id ? null : current));
+        scheduleNext();
+      }, GOLDEN_LIFETIME_MS);
+    }
+    scheduleNext();
+    return () => {
+      clearTimeout(spawnTimer);
+      clearTimeout(lifeTimer);
+    };
+  }, [goldenReady]);
 
   // Per-upgrade view data: owned, whether the prerequisite is met, affordability.
   const purchased = state.upgrades ?? {};
@@ -142,6 +230,8 @@ export function useGameState() {
     balance: state.balance,
     tps,
     clickPower,
+    frenzyActive,
+    golden,
     generators,
     upgrades,
     achievements,
@@ -149,7 +239,9 @@ export function useGameState() {
     dismissToast,
     onClick,
     onBuy,
+    onUpgradeGenerator,
     onBuyUpgrade,
+    onGoldenClick,
     onReset,
     dev,
   };

@@ -1,0 +1,57 @@
+/* Golden token: drifts down the screen and pulses to draw the eye. */
+.golden-token {
+  position: fixed;
+  top: -3rem;
+  z-index: 6;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  filter: drop-shadow(0 0 10px gold) drop-shadow(0 0 20px orange);
+  animation: golden-drift 9s linear forwards;
+}
+
+.golden-token > span {
+  display: inline-block;
+  animation: golden-pulse 0.9s ease-in-out infinite;
+}
+
+.golden-token:hover > span {
+  transform: scale(1.25);
+}
+
+@keyframes golden-drift {
+  from {
+    top: -3rem;
+    transform: translateX(0) rotate(0deg);
+  }
+  to {
+    top: 100vh;
+    transform: translateX(4rem) rotate(360deg);
+  }
+}
+
+@keyframes golden-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .golden-token {
+    animation-duration: 9s;
+  }
+  .golden-token > span {
+    animation: none;
+  }
+}
