@@ -7,6 +7,7 @@ import SingularityViz from './components/SingularityViz.jsx';
 import AchievementToast from './components/AchievementToast.jsx';
 import AchievementsPanel from './components/AchievementsPanel.jsx';
 import TerminalBackground from './components/TerminalBackground.jsx';
+import GoldenToken from './components/GoldenToken.jsx';
 import AudioToggle from './components/AudioToggle.jsx';
 import DevPanel from './components/DevPanel.jsx';
 import { useGameState } from './hooks/useGameState.js';
@@ -20,12 +21,16 @@ export default function App() {
     balance,
     tps,
     clickPower,
+    frenzyActive,
+    golden,
     generators,
     achievements,
     toasts,
     dismissToast,
     onClick,
     onBuy,
+    onUpgradeGenerator,
+    onGoldenClick,
     onReset,
     dev,
   } = useGameState();
@@ -57,7 +62,8 @@ export default function App() {
   return (
     <>
       <TerminalBackground tps={tps} generators={generators} />
-      <div className="app">
+      <GoldenToken golden={golden} onClick={onGoldenClick} />
+      <div className={`app${frenzyActive ? ' app--frenzy' : ''}`}>
         <Header balance={balance} tps={tps} />
         <AudioToggle />
         <button
@@ -71,19 +77,25 @@ export default function App() {
         <div className="stage">
           <SingularityViz tps={tps} />
           <ClickZone onClick={onClick} clickPower={clickPower} />
+          {frenzyActive && (
+            <div className="frenzy-banner" role="status">
+              ✨ CLICK FRENZY ×10 ✨
+            </div>
+          )}
           {/* UpgradesPanel hidden for now. */}
         </div>
         <aside className="shop" aria-label="Generators">
+          <button type="button" className="reset" onClick={onReset}>
+            Reset progress
+          </button>
           <h2 className="shop__title">&gt; generators</h2>
           <GeneratorList
             generators={generators}
             balance={balance}
             onBuy={onBuy}
+            onUpgradeGenerator={onUpgradeGenerator}
           />
         </aside>
-        <button type="button" className="reset" onClick={onReset}>
-          Reset progress
-        </button>
       </div>
       <AchievementToast toasts={toasts} onDismiss={dismissToast} />
       {achievementsOpen && (

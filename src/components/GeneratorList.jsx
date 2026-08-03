@@ -1,7 +1,12 @@
 import GeneratorCard from './GeneratorCard.jsx';
 
 // Renders the full list of generators the player can buy.
-export default function GeneratorList({ generators, balance, onBuy }) {
+export default function GeneratorList({
+  generators,
+  balance,
+  onBuy,
+  onUpgradeGenerator,
+}) {
   return (
     <ul className="generator-list">
       {generators.map((generator) => (
@@ -10,6 +15,7 @@ export default function GeneratorList({ generators, balance, onBuy }) {
           generator={generator}
           balance={balance}
           onBuy={onBuy}
+          onUpgradeGenerator={onUpgradeGenerator}
         />
       ))}
     </ul>

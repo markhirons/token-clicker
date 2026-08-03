@@ -18,7 +18,7 @@ describe('storage', () => {
       expect(freshState()).toEqual({
         balance: 0,
         owned: {},
-        upgrades: {},
+        generatorUpgrades: {},
         achievements: {},
         totalEarned: 0,
         clickCount: 0,
@@ -39,6 +39,7 @@ describe('storage', () => {
       const state = {
         balance: 42,
         owned: { chatbot: 3 },
+        generatorUpgrades: { chatbot: 2 },
         upgrades: { 'reinforced-keycaps': true },
         achievements: { 'hello-world': 123 },
         totalEarned: 900,
@@ -76,6 +77,7 @@ describe('storage', () => {
       const state = {
         balance: 100,
         owned: { autocomplete: 1 },
+        generatorUpgrades: {},
         upgrades: {},
         achievements: {},
         totalEarned: 100,

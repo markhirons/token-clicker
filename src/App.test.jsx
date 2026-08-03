@@ -59,6 +59,21 @@ describe('App', () => {
     expect(within(balance).getByText('0')).toBeInTheDocument();
   });
 
+  it('renders the reset button above the generator list', () => {
+    render(<App />);
+
+    const shop = screen.getByLabelText(/generators/i);
+    const resetButton = within(shop).getByRole('button', {
+      name: /reset progress/i,
+    });
+    const generatorList = within(shop).getByRole('list');
+
+    expect(
+      resetButton.compareDocumentPosition(generatorList) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('unlocks an achievement on the first click and shows it in the panel', async () => {
     render(<App />);
     await userEvent.click(

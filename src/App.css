@@ -122,6 +122,42 @@
   text-shadow: 0 0 6px hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.5);
 }
 
+/* Click frenzy — pulsing banner + glow while a golden token bonus is active. */
+.frenzy-banner {
+  pointer-events: none;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid gold;
+  border-radius: 6px;
+  background: rgba(60, 45, 0, 0.55);
+  color: gold;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 8px gold;
+  animation: frenzy-pulse 0.7s ease-in-out infinite;
+}
+
+@keyframes frenzy-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+.app--frenzy .click-zone {
+  box-shadow: 0 0 24px gold, inset 0 0 12px rgba(255, 215, 0, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frenzy-banner {
+    animation: none;
+  }
+}
+
 /* Upgrades — a compact panel beneath the click button. */
 .upgrades {
   pointer-events: auto;
@@ -424,9 +460,57 @@
 }
 
 .generator-card__info {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
+}
+
+.generator-card__upgrade {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 1px solid hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.5);
+  border-radius: 6px;
+  background: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.1);
+  color: var(--accent);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.generator-card__upgrade:hover:not(:disabled) {
+  background: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.28);
+  box-shadow: 0 0 8px hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.5);
+}
+
+.generator-card__upgrade:disabled {
+  border-color: #374151;
+  background: transparent;
+  color: #4b5563;
+  cursor: not-allowed;
+}
+
+.generator-card__icon {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.generator-card__level {
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.generator-card__mult {
+  color: var(--accent-soft);
+  font-size: 0.85em;
 }
 
 .generator-card__name {
@@ -469,13 +553,10 @@
   text-shadow: none;
 }
 
-/* Reset — fixed bottom-center. */
+/* Reset — inline control above the generator list. */
 .reset {
-  position: fixed;
-  bottom: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
+  display: block;
+  margin: 0 0 1rem;
   padding: 0.45rem 1rem;
   border: 1px solid #ef4444;
   border-radius: 8px;
@@ -528,8 +609,7 @@
   .header,
   .stage,
   .shop,
-  .upgrades,
-  .reset {
+  .upgrades {
     position: static;
     transform: none;
     pointer-events: auto;
@@ -552,7 +632,6 @@
   }
 
   .reset {
-    margin: 1.5rem auto 0;
+    margin-bottom: 1rem;
   }
 }
-

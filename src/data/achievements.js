@@ -9,7 +9,9 @@
 //   { type: 'generatorOwnedAny', value }    any single generator owned >= value
 //   { type: 'generatorOwned', id, value }   specific generator owned >= value
 //   { type: 'ownAllGenerators' }            at least one of every generator
-//   { type: 'upgradesPurchased', value }    click upgrades owned >= value
+//   { type: 'generatorUpgradeAny', value }  any generator upgraded to level >= value
+//   { type: 'generatorMaxedAny' }           any generator at its max upgrade level
+//   { type: 'allGeneratorsMaxed' }          every generator at its max upgrade level
 export const ACHIEVEMENTS = [
   {
     id: 'hello-world',
@@ -114,15 +116,21 @@ export const ACHIEVEMENTS = [
     trigger: { type: 'generatorOwned', id: 'superintelligence', value: 1 },
   },
   {
-    id: 'overclocked',
-    name: 'Overclocked',
-    description: 'Buy your first click upgrade.',
-    trigger: { type: 'upgradesPurchased', value: 1 },
+    id: 'fine-tuning',
+    name: 'Fine Tuning',
+    description: 'Upgrade a generator for the first time.',
+    trigger: { type: 'generatorUpgradeAny', value: 1 },
   },
   {
-    id: 'cybernetic',
-    name: 'Cybernetic',
-    description: 'Buy every click upgrade.',
-    trigger: { type: 'upgradesPurchased', value: 5 },
+    id: 'maxed-out',
+    name: 'Maxed Out',
+    description: 'Fully upgrade a single generator.',
+    trigger: { type: 'generatorMaxedAny' },
+  },
+  {
+    id: 'fully-optimized',
+    name: 'Fully Optimized',
+    description: 'Max out every generator.',
+    trigger: { type: 'allGeneratorsMaxed' },
   },
 ];
