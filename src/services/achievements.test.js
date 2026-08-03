@@ -63,12 +63,59 @@ describe('checkAchievements', () => {
     expect(complete.unlocked).toContain('full-stack');
   });
 
-  it('unlocks upgrade milestones from purchased upgrades', () => {
-    const result = checkAchievements(
-      stateWith({ upgrades: { 'reinforced-keycaps': true } }),
+  it('unlocks per-generator upgrade milestones', () => {
+    const first = checkAchievements(
+      stateWith({ generatorUpgrades: { chatbot: 1 } }),
     );
-    expect(result.unlocked).toContain('overclocked');
-    expect(result.unlocked).not.toContain('cybernetic');
+    expect(first.unlocked).toContain('fine-tuning');
+    expect(first.unlocked).not.toContain('maxed-out');
+
+    const maxed = checkAchievements(
+      stateWith({ generatorUpgrades: { chatbot: 5 } }),
+    );
+    expect(maxed.unlocked).toContain('maxed-out');
+    expect(maxed.unlocked).not.toContain('fully-optimized');
+  });
+
+  it('unlocks Fully Optimized only when every generator is maxed', () => {
+    const partial = checkAchievements(
+      stateWith({ generatorUpgrades: { chatbot: 5 } }),
+    );
+    expect(partial.unlocked).not.toContain('fully-optimized');
+
+    const all = {};
+    for (const id of [
+      'autocomplete',
+      'chatbot',
+      'spam-filter',
+      'image-recognizer',
+      'voice-assistant',
+      'translation-engine',
+      'llm-chatbot',
+      'code-copilot',
+      'ai-agent',
+      'agi',
+      'superintelligence',
+    ]) {
+      all[id] = 5;
+    }
+    const complete = checkAchievements(stateWith({ generatorUpgrades: all }));
+    expect(complete.unlocked).toContain('fully-optimized');
+  });
+
+  it('counts generator-upgrade multipliers toward totalTps milestones', () => {
+    // spam-filter alone produces 8 tps each; three of them is 24 tps, short of
+    // the 100 tps 'idle-hands' check. Upgrading to level 4 (16x) clears it.
+    const unupgraded = checkAchievements(stateWith({ owned: { 'spam-filter': 3 } }));
+    expect(unupgraded.unlocked).not.toContain('idle-hands');
+
+    const upgraded = checkAchievements(
+      stateWith({
+        owned: { 'spam-filter': 3 },
+        generatorUpgrades: { 'spam-filter': 4 },
+      }),
+    );
+    expect(upgraded.unlocked).toContain('idle-hands');
   });
 
   it('never re-unlocks an already-unlocked achievement', () => {

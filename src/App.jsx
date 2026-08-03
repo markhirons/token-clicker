@@ -79,12 +79,15 @@ export default function App() {
           <ClickZone onClick={onClick} clickPower={clickPower} />
           {frenzyActive && (
             <div className="frenzy-banner" role="status">
-              ⭐ CLICK FRENZY ×10 ⭐
+              ✨ CLICK FRENZY ×10 ✨
             </div>
           )}
           {/* UpgradesPanel hidden for now. */}
         </div>
         <aside className="shop" aria-label="Generators">
+          <button type="button" className="reset" onClick={onReset}>
+            Reset progress
+          </button>
           <h2 className="shop__title">&gt; generators</h2>
           <GeneratorList
             generators={generators}
@@ -93,9 +96,6 @@ export default function App() {
             onUpgradeGenerator={onUpgradeGenerator}
           />
         </aside>
-        <button type="button" className="reset" onClick={onReset}>
-          Reset progress
-        </button>
       </div>
       <AchievementToast toasts={toasts} onDismiss={dismissToast} />
       {achievementsOpen && (

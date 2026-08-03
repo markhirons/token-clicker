@@ -551,13 +551,10 @@
   text-shadow: none;
 }
 
-/* Reset — fixed bottom-center. */
+/* Reset — inline control above the generator list. */
 .reset {
-  position: fixed;
-  bottom: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
+  display: block;
+  margin: 0 0 1rem;
   padding: 0.45rem 1rem;
   border: 1px solid #ef4444;
   border-radius: 8px;
@@ -610,8 +607,7 @@
   .header,
   .stage,
   .shop,
-  .upgrades,
-  .reset {
+  .upgrades {
     position: static;
     transform: none;
     pointer-events: auto;
@@ -634,7 +630,6 @@
   }
 
   .reset {
-    margin: 1.5rem auto 0;
+    margin-bottom: 1rem;
   }
 }
-

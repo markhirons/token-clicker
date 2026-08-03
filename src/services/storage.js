@@ -10,7 +10,6 @@ export function freshState() {
     balance: 0,
     owned: {},
     generatorUpgrades: {},
-    upgrades: {},
     achievements: {},
     totalEarned: 0,
     clickCount: 0,

@@ -38,7 +38,7 @@ export default function GoldenToken({ golden, onClick }) {
       aria-label="Golden token — click for a click frenzy"
       title="Click for a click frenzy!"
     >
-      <span aria-hidden="true">⭐</span>
+      <span aria-hidden="true">✨</span>
     </button>
   );
 }
