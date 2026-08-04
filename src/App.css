@@ -556,7 +556,7 @@
 /* Reset — inline control above the generator list. */
 .reset {
   display: block;
-  margin: 0 0 1rem;
+  margin: 0;
   padding: 0.45rem 1rem;
   border: 1px solid #ef4444;
   border-radius: 8px;
@@ -571,12 +571,17 @@
   color: #fff;
 }
 
-/* Audio mute toggle — fixed top-right. */
+/* Shop controls — reset button and audio toggle share one row. */
+.shop__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+/* Audio mute toggle — sits inline beside the reset button. */
 .audio-toggle {
-  position: fixed;
-  top: 1rem;
-  right: 1rem;
-  z-index: 3;
+  flex-shrink: 0;
   width: 2.25rem;
   height: 2.25rem;
   display: flex;

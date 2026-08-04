@@ -19,6 +19,10 @@ const prefersReducedMotion = () =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const isLightTheme = () =>
+  typeof document !== 'undefined' &&
+  document.documentElement.getAttribute('data-theme') === 'light';
+
 // Stable per-particle seeds so each phase layout is deterministic and morphs
 // smoothly. ring marks the subset used for the black hole's photon-ring halo.
 function makeSeeds(count) {
@@ -135,8 +139,14 @@ function computePosition(layout, s, i, t, out) {
 
 // Writes the target colour for one particle in the given phase layout.
 // Later phases push well above 1.0 so additive blending blooms toward white-hot.
-function computeColor(layout, s, i, accent, out) {
+// In light mode (normal blending) every phase uses the darkened UI accent so the
+// dots stay legible on a light background instead of washing out to white.
+function computeColor(layout, s, i, accent, light, out) {
   const p = s.ph[i];
+  if (light) {
+    out.copy(accent).multiplyScalar(0.7 + 0.3 * p);
+    return;
+  }
   if (layout === 0) out.copy(accent).multiplyScalar(0.55 + 0.2 * p);
   else if (layout === 1) out.copy(accent).multiplyScalar(0.85 + 0.35 * p);
   else if (layout === 2)
@@ -192,7 +202,7 @@ export default function SingularityViz({ tps }) {
       vertexColors: true,
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: isLightTheme() ? THREE.NormalBlending : THREE.AdditiveBlending,
       sizeAttenuation: true,
     });
     const points = new THREE.Points(geometry, material);
@@ -203,12 +213,22 @@ export default function SingularityViz({ tps }) {
     const cA = new THREE.Color();
     const cB = new THREE.Color();
     const accent = new THREE.Color();
+    let lastLight = null;
 
     const update = (t) => {
       const { index: idx, blend } = singularityPhase(tpsRef.current);
       const next = Math.min(idx + 1, LAST);
+      const light = isLightTheme();
+      // Additive glows on dark but washes out on light; swap to normal blending
+      // and darkened accent dots when the theme flips.
+      if (light !== lastLight) {
+        material.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+        material.needsUpdate = true;
+        lastLight = light;
+      }
       const { h, s, l } = accentHsl(tpsRef.current);
-      accent.setHSL(h / 360, s / 100, Math.min(0.85, l / 100));
+      const maxL = light ? 0.42 : 0.85;
+      accent.setHSL(h / 360, s / 100, Math.min(maxL, l / 100));
       for (let i = 0; i < COUNT; i += 1) {
         computePosition(idx, seeds, i, t, vA);
         computePosition(next, seeds, i, t, vB);
@@ -216,8 +236,8 @@ export default function SingularityViz({ tps }) {
         positions[j] = vA.x + (vB.x - vA.x) * blend;
         positions[j + 1] = vA.y + (vB.y - vA.y) * blend;
         positions[j + 2] = vA.z + (vB.z - vA.z) * blend;
-        computeColor(idx, seeds, i, accent, cA);
-        computeColor(next, seeds, i, accent, cB);
+        computeColor(idx, seeds, i, accent, light, cA);
+        computeColor(next, seeds, i, accent, light, cB);
         colors[j] = cA.r + (cB.r - cA.r) * blend;
         colors[j + 1] = cA.g + (cB.g - cA.g) * blend;
         colors[j + 2] = cA.b + (cB.b - cA.b) * blend;
