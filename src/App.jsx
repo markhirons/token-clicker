@@ -9,6 +9,7 @@ import AchievementsPanel from './components/AchievementsPanel.jsx';
 import TerminalBackground from './components/TerminalBackground.jsx';
 import GoldenToken from './components/GoldenToken.jsx';
 import AudioToggle from './components/AudioToggle.jsx';
+import ThemeToggle from './components/ThemeToggle.jsx';
 import DevPanel from './components/DevPanel.jsx';
 import { useGameState } from './hooks/useGameState.js';
 import { useAccentTheme } from './hooks/useAccentTheme.js';
@@ -66,6 +67,7 @@ export default function App() {
       <div className={`app${frenzyActive ? ' app--frenzy' : ''}`}>
         <Header balance={balance} tps={tps} />
         <AudioToggle />
+        <ThemeToggle />
         <button
           type="button"
           className="achievements-toggle"
