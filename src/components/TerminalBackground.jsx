@@ -66,7 +66,9 @@ export default function TerminalBackground({ tps, generators }) {
         (parseFloat(style.paddingBottom) || 0);
       const available = el.clientHeight - padding;
       if (!(available > 0) || !(lineHeight > 0)) return maxLines;
-      return Math.max(4, Math.min(MAX_LINES, Math.ceil(available / lineHeight)));
+      // Floor so the buffer fits fully; the newest line stays visible instead
+      // of a partial line running off the bottom before the stream shifts up.
+      return Math.max(4, Math.min(MAX_LINES, Math.floor(available / lineHeight)));
     };
     maxLines = computeMaxLines();
 

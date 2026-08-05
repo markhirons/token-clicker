@@ -2,8 +2,8 @@
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #0b0f0b;
+  color: var(--text-base);
+  background-color: var(--bg-base);
 
   /* Progression accent — ramps green -> red -> white-hot with tps (set in JS). */
   --accent-h: 135;
@@ -15,6 +15,51 @@
   --accent-soft: hsl(var(--accent-h) 70% 68%);
   --accent-dim: hsl(var(--accent-h) 45% 58%);
   --accent-pale: hsl(var(--accent-h) 100% 92%);
+
+  /* Semantic base colours (dark defaults). A [data-theme="light"] block below
+     overrides these; components reference the vars, never raw hex. */
+  --bg-base: #0b0f0b;
+  --text-base: rgba(255, 255, 255, 0.92);
+  --on-accent: #0b0f0b; /* text/icon colour on an accent-filled surface */
+  --surface: rgba(10, 25, 12, 0.5); /* card / panel background */
+  --surface-strong: rgba(6, 12, 7, 0.98); /* modal / raised panel */
+  --overlay: rgba(0, 0, 0, 0.4); /* dim button/backdrop tint */
+  --scanline: rgba(0, 0, 0, 0.25); /* CRT scanline overlay */
+  --terminal-bg: #0b0f0b;
+  --terminal-opacity: 0.34;
+
+  /* Mechanical keycap (click target). */
+  --keycap-1: #3a4150;
+  --keycap-2: #232833;
+  --keycap-3: #1b1f27;
+  --keycap-shadow: #10131a;
+}
+
+/* Light theme — activated by data-theme="light" on the document root. Base
+   surfaces flip to light while the accent keeps its tps-driven hue but is
+   darkened (via min()) so it stays legible on light backgrounds. */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --accent: hsl(var(--accent-h) var(--accent-s) min(var(--accent-l), 42%));
+  --accent-soft: hsl(var(--accent-h) 55% 38%);
+  --accent-dim: hsl(var(--accent-h) 40% 45%);
+  --accent-pale: hsl(var(--accent-h) 60% 22%);
+
+  --bg-base: #eef1ee;
+  --text-base: #12211a;
+  --on-accent: #ffffff;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-strong: #ffffff;
+  --overlay: rgba(255, 255, 255, 0.6);
+  --scanline: rgba(0, 0, 0, 0.06);
+  --terminal-bg: #e6ece6;
+  --terminal-opacity: 0.72;
+
+  --keycap-1: #d8dde6;
+  --keycap-2: #b9c1cf;
+  --keycap-3: #9aa4b6;
+  --keycap-shadow: #8b93a3;
 }
 
 * {

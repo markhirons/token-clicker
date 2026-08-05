@@ -9,16 +9,16 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: #0b0f0b;
+  background: var(--terminal-bg);
 }
 
 .terminal-bg__screen {
   display: flex;
   flex-direction: column;
-  /* Bottom-anchor the stream so the newest line + cursor stay pinned to the
-     visible bottom edge; older lines scroll up and off the top (clipped by the
-     container's overflow: hidden), like a real terminal. */
-  justify-content: flex-end;
+  /* Top-anchor the stream so tokens start at the top and fill downward; once
+     the column fills the viewport the oldest line is dropped, shifting the
+     stream up so the newest line never runs off the bottom edge. */
+  justify-content: flex-start;
   margin: 0;
   padding: 1.5rem;
   width: 100%;
@@ -30,7 +30,7 @@
   font-size: 0.95rem;
   line-height: 1.5;
   color: var(--accent);
-  opacity: 0.22;
+  opacity: var(--terminal-opacity);
   text-shadow: 0 0 6px hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.6);
   transition: color 0.6s ease, text-shadow 0.6s ease;
 }
@@ -62,10 +62,10 @@
   pointer-events: none;
   background: repeating-linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0) 0,
-    rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.25) 3px,
-    rgba(0, 0, 0, 0.25) 4px
+    transparent 0,
+    transparent 2px,
+    var(--scanline) 3px,
+    var(--scanline) 4px
   );
   animation: terminal-flicker 3s steps(60) infinite;
 }

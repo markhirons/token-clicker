@@ -65,7 +65,7 @@ export default function App() {
       <GoldenToken golden={golden} onClick={onGoldenClick} />
       <div className={`app${frenzyActive ? ' app--frenzy' : ''}`}>
         <Header balance={balance} tps={tps} />
-        <AudioToggle />
+        {/* ThemeToggle (light mode) hidden for now. */}
         <button
           type="button"
           className="achievements-toggle"
@@ -85,9 +85,12 @@ export default function App() {
           {/* UpgradesPanel hidden for now. */}
         </div>
         <aside className="shop" aria-label="Generators">
-          <button type="button" className="reset" onClick={onReset}>
-            Reset progress
-          </button>
+          <div className="shop__controls">
+            <button type="button" className="reset" onClick={onReset}>
+              Reset progress
+            </button>
+            <AudioToggle />
+          </div>
           <h2 className="shop__title">&gt; generators</h2>
           <GeneratorList
             generators={generators}

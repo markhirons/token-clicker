@@ -71,14 +71,14 @@
   padding: 0;
   border: none;
   border-radius: 20px;
-  background: linear-gradient(160deg, #3a4150 0%, #232833 60%, #1b1f27 100%);
+  background: linear-gradient(160deg, var(--keycap-1) 0%, var(--keycap-2) 60%, var(--keycap-3) 100%);
   color: var(--accent-pale);
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   cursor: pointer;
   box-shadow:
     inset 0 2px 2px rgba(255, 255, 255, 0.15),
     inset 0 -3px 6px rgba(0, 0, 0, 0.5),
-    0 10px 0 #10131a,
+    0 10px 0 var(--keycap-shadow),
     0 16px 22px rgba(0, 0, 0, 0.55),
     0 0 30px hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.15);
   transition: transform 0.06s ease, box-shadow 0.06s ease;
@@ -88,7 +88,7 @@
   box-shadow:
     inset 0 2px 2px rgba(255, 255, 255, 0.18),
     inset 0 -3px 6px rgba(0, 0, 0, 0.5),
-    0 10px 0 #10131a,
+    0 10px 0 var(--keycap-shadow),
     0 16px 22px rgba(0, 0, 0, 0.55),
     0 0 40px hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.3);
 }
@@ -98,7 +98,7 @@
   box-shadow:
     inset 0 2px 2px rgba(255, 255, 255, 0.12),
     inset 0 -2px 4px rgba(0, 0, 0, 0.5),
-    0 2px 0 #10131a,
+    0 2px 0 var(--keycap-shadow),
     0 6px 10px rgba(0, 0, 0, 0.5),
     0 0 20px hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.2);
 }
@@ -195,7 +195,7 @@
   padding: 0.6rem 0.75rem;
   border: 1px solid hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.3);
   border-radius: 6px;
-  background: rgba(10, 25, 12, 0.5);
+  background: var(--surface);
   text-align: left;
 }
 
@@ -258,7 +258,7 @@
   padding: 0.4rem 0.7rem;
   border: 1px solid #ffd447;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--overlay);
   color: #ffd447;
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   font-weight: 700;
@@ -291,7 +291,7 @@
   padding: 0.6rem 0.85rem;
   border: 1px solid #ffd447;
   border-radius: 8px;
-  background: rgba(10, 15, 8, 0.92);
+  background: var(--surface-strong);
   box-shadow: 0 0 18px rgba(255, 212, 71, 0.35);
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
@@ -336,7 +336,7 @@
   padding: 1.25rem;
   border: 1px solid var(--accent);
   border-radius: 10px;
-  background: rgba(6, 12, 7, 0.98);
+  background: var(--surface-strong);
   box-shadow: 0 0 40px hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.25);
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
@@ -366,7 +366,7 @@
 
 .achievements-panel__close:hover {
   background: var(--accent);
-  color: #0b0f0b;
+  color: var(--on-accent);
 }
 
 .achievement-list {
@@ -385,7 +385,7 @@
   padding: 0.55rem 0.7rem;
   border: 1px solid hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.2);
   border-radius: 6px;
-  background: rgba(10, 25, 12, 0.4);
+  background: var(--surface);
   opacity: 0.55;
 }
 
@@ -455,7 +455,7 @@
   padding: 0.6rem 0.75rem;
   border: 1px solid hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.3);
   border-radius: 6px;
-  background: rgba(10, 25, 12, 0.5);
+  background: var(--surface);
   text-align: left;
 }
 
@@ -556,11 +556,11 @@
 /* Reset — inline control above the generator list. */
 .reset {
   display: block;
-  margin: 0 0 1rem;
+  margin: 0;
   padding: 0.45rem 1rem;
   border: 1px solid #ef4444;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--overlay);
   color: #ef4444;
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   cursor: pointer;
@@ -571,10 +571,41 @@
   color: #fff;
 }
 
-/* Audio mute toggle — fixed top-right. */
+/* Shop controls — reset button and audio toggle share one row. */
+.shop__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+/* Audio mute toggle — sits inline beside the reset button. */
 .audio-toggle {
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--overlay);
+  color: var(--accent);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.audio-toggle:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Theme (light/dark) toggle — fixed top-right, stacked below the audio button. */
+.theme-toggle {
   position: fixed;
-  top: 1rem;
+  top: 3.75rem;
   right: 1rem;
   z-index: 3;
   width: 2.25rem;
@@ -585,16 +616,16 @@
   padding: 0;
   border: 1px solid var(--accent);
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--overlay);
   color: var(--accent);
   font-size: 1.1rem;
   line-height: 1;
   cursor: pointer;
 }
 
-.audio-toggle:hover {
-  background: #33ff66;
-  color: #0b0f0b;
+.theme-toggle:hover {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 /* Narrow screens: stack everything in normal flow so nothing overlaps. */
